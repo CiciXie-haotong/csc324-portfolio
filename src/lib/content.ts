@@ -61,6 +61,11 @@ export const COMPETENCY_CATEGORIES = [
     label: 'Advanced',
     blurb: 'Going deeper in an area beyond the core expectations.',
   },
+  {
+    id: 'quality',
+    label: 'Quality',
+    blurb: "An overall, honest evaluation of the project codebase's quality.",
+  },
 ] as const;
 
 export type CategoryId = (typeof COMPETENCY_CATEGORIES)[number]['id'];

@@ -368,7 +368,8 @@ img {
 }
 
 .section {
-  padding: clamp(2.5rem, 6vw, 4rem) 0;
+  /* Vertical only, so `.container` keeps its side gutter on `container section` elements. */
+  padding-block: clamp(2.5rem, 6vw, 4rem);
 }
 
 .section--tinted {
@@ -455,6 +456,11 @@ img {
   border-radius: calc(var(--radius) * 1.5);
   padding: clamp(1.25rem, 3vw, 2rem);
   box-shadow: var(--shadow);
+}
+
+/* No screenshot yet: let the text use the full card width. */
+.feature-card--text-only {
+  grid-template-columns: 1fr;
 }
 
 .feature-card__title {
@@ -731,7 +737,7 @@ mark.todo {
 
 @media (max-width: 900px) {
   .with-sidebar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
 
@@ -782,6 +788,11 @@ mark.todo {
 
 .prose {
   max-width: 70ch;
+}
+
+/* Long identifiers (e.g. test method names) may wrap on narrow screens. */
+.prose :not(pre) > code {
+  overflow-wrap: anywhere;
 }
 
 .prose > :last-child {
@@ -986,6 +997,10 @@ mark.todo {
   color: var(--green-mid);
   font-size: 0.82rem;
   margin-bottom: 0.25rem;
+}
+
+.timeline__item {
+  scroll-margin-top: 88px;
 }
 
 .timeline__title {

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Markdown } from '../components/Markdown';
 import { PageHeader } from '../components/PageHeader';
 import { daybook } from '../lib/content';
@@ -8,12 +9,22 @@ export function DaybookPage() {
   const [tag, setTag] = useState<string | null>(null);
   const entries = tag ? daybook.filter((e) => e.tags.includes(tag)) : daybook;
 
+  // Links like /daybook#entry-<slug> (used on competency pages) scroll to that entry.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const scroll = () => document.getElementById(hash.slice(1))?.closest('li')?.scrollIntoView({ block: 'start' });
+    scroll();
+    // Web fonts can change the page height after the first render, so scroll again once they are ready.
+    document.fonts?.ready.then(scroll);
+  }, [hash]);
+
   return (
     <>
       <PageHeader eyebrow="Engineering daybook" title="Development log">
         <p>
-          A chronological record of what I worked on, what I learned, and what is next. Newest entries first. Each entry
-          is a Markdown file in <code>src/content/daybook/</code>.
+          A chronological record of my learning and development throughout CSC 324, including classroom notes, technical
+          exploration, project progress, and personal reflections. Newest entries first.
         </p>
       </PageHeader>
 

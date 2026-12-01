@@ -11,7 +11,7 @@ HOW TO USE THIS TEMPLATE
    development/testing-offers.md
    The folder sets the category; the file name becomes the URL:
    /competencies/development/testing-offers
-2. Category folders: self-learning, design, development, verification, advanced.
+2. Category folders: self-learning, design, development, verification, advanced, quality.
    A category can hold as many competency files as you need.
 3. Files starting with "_" (like this one) are NOT shown on the site.
 4. `status` is free text shown as a badge. Leave it as TODO until you have a real status,

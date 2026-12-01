@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 780" width="620" height="780" role="img" aria-labelledby="t d">
+  <title id="t">GrinnSkill login flow, early design (September 28, 2026)</title>
+  <desc id="d">Recreated from handwritten notes. Enter Grinnell username, POST /api/auth/request-code, generate a 6-digit code, store the LoginCode in H2, ConsoleEmailSender, enter the verification code, POST /api/auth/verify-code. If the code is not valid, show an error. If it is valid, find or create the user, create an HttpSession, and the user is logged in.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2f4f3e"/>
+    </marker>
+    <style>
+      .box{fill:#fffdf7;stroke:#2f4f3e;stroke-width:1.5}
+      .dec{fill:#eef3ee;stroke:#2f4f3e;stroke-width:1.5}
+      .t{font:14px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1f3a2d;text-anchor:middle}
+      .m{font:13px ui-monospace,Consolas,monospace;fill:#1f3a2d;text-anchor:middle}
+      .lbl{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#2f4f3e;text-anchor:middle}
+      .title{font:13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#666}
+      .ln{stroke:#2f4f3e;stroke-width:1.5;fill:none;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="620" height="780" fill="#fbfaf6"/>
+  <text class="title" x="20" y="24">Early login flow · recreated from my handwritten notes (Sep 28, 2026)</text>
+
+  <rect class="box" x="150" y="40" width="300" height="40" rx="8"/>
+  <text class="t" x="300" y="65">Enter Grinnell username</text>
+  <line class="ln" x1="300" y1="80" x2="300" y2="98"/>
+
+  <rect class="box" x="150" y="100" width="300" height="40" rx="8"/>
+  <text class="m" x="300" y="125">POST /api/auth/request-code</text>
+  <line class="ln" x1="300" y1="140" x2="300" y2="158"/>
+
+  <rect class="box" x="150" y="160" width="300" height="40" rx="8"/>
+  <text class="t" x="300" y="185">Generate 6-digit code</text>
+  <line class="ln" x1="300" y1="200" x2="300" y2="218"/>
+
+  <rect class="box" x="150" y="220" width="300" height="40" rx="8"/>
+  <text class="t" x="300" y="245">Store LoginCode in H2</text>
+  <line class="ln" x1="300" y1="260" x2="300" y2="278"/>
+
+  <rect class="box" x="150" y="280" width="300" height="40" rx="8"/>
+  <text class="t" x="300" y="305">ConsoleEmailSender</text>
+  <line class="ln" x1="300" y1="320" x2="300" y2="338"/>
+
+  <rect class="box" x="150" y="340" width="300" height="40" rx="8"/>
+  <text class="t" x="300" y="365">Enter verification code</text>
+  <line class="ln" x1="300" y1="380" x2="300" y2="398"/>
+
+  <rect class="box" x="150" y="400" width="300" height="40" rx="8"/>
+  <text class="m" x="300" y="425">POST /api/auth/verify-code</text>
+  <line class="ln" x1="300" y1="440" x2="300" y2="458"/>
+
+  <polygon class="dec" points="300,460 380,500 300,540 220,500"/>
+  <text class="t" x="300" y="505">Valid?</text>
+
+  <polyline class="ln" points="220,500 120,500 120,578"/>
+  <text class="lbl" x="170" y="492">No</text>
+  <rect class="box" x="60" y="580" width="120" height="40" rx="8"/>
+  <text class="t" x="120" y="605">Error</text>
+
+  <polyline class="ln" points="380,500 470,500 470,578"/>
+  <text class="lbl" x="425" y="492">Yes</text>
+  <rect class="box" x="360" y="580" width="220" height="40" rx="8"/>
+  <text class="t" x="470" y="605">Find / Create User</text>
+  <line class="ln" x1="470" y1="620" x2="470" y2="648"/>
+
+  <rect class="box" x="360" y="650" width="220" height="40" rx="8"/>
+  <text class="t" x="470" y="675">Create HttpSession</text>
+  <line class="ln" x1="470" y1="690" x2="470" y2="718"/>
+
+  <rect class="box" x="360" y="720" width="220" height="40" rx="8"/>
+  <text class="t" x="470" y="745">Logged in</text>
+</svg>

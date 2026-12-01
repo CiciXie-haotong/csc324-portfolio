@@ -30,7 +30,7 @@ export function HomePage() {
             <h2 id="featured-heading" className="section-title">
               Featured project
             </h2>
-            <article className="feature-card">
+            <article className="feature-card feature-card--text-only">
               <div className="feature-card__body">
                 <h3 className="feature-card__title">{featured.title}</h3>
                 <p>{featured.tagline}</p>
@@ -44,10 +44,6 @@ export function HomePage() {
                 <Link to={`/projects/${featured.slug}`} className="text-link">
                   View case study <span aria-hidden="true">→</span>
                 </Link>
-              </div>
-              <div className="feature-card__media placeholder" aria-hidden="true">
-                <span className="placeholder__tag">Image TODO</span>
-                <span className="placeholder__caption">GrinnSkill screenshot</span>
               </div>
             </article>
           </div>

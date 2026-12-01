@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 548" width="830" height="548" role="img" aria-labelledby="t d">
+  <title id="t">GrinnSkill login architecture, early design (September 28, 2026)</title>
+  <desc id="d">Recreated from handwritten notes. React Client talks to AuthController over HTTP/JSON. AuthController calls AuthService. AuthService uses UserRepository and LoginCodeRepository, which both use the H2 database, and uses EmailSender, implemented by ConsoleEmailSender.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2f4f3e"/>
+    </marker>
+    <style>
+      .box{fill:#fffdf7;stroke:#2f4f3e;stroke-width:1.5}
+      .name{font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1f3a2d;text-anchor:middle}
+      .note{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#555;text-anchor:middle}
+      .lbl{font:12px ui-monospace,Consolas,monospace;fill:#2f4f3e}
+      .title{font:13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#666}
+      .ln{stroke:#2f4f3e;stroke-width:1.5;fill:none;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="830" height="548" fill="#fbfaf6"/>
+  <text class="title" x="20" y="24">Early development architecture · recreated from my handwritten notes (Sep 28, 2026)</text>
+
+  <rect class="box" x="110" y="40" width="280" height="44" rx="8"/>
+  <text class="name" x="250" y="67">React Client</text>
+
+  <line class="ln" x1="250" y1="84" x2="250" y2="128"/>
+  <text class="lbl" x="262" y="111">HTTP/JSON</text>
+
+  <rect class="box" x="110" y="130" width="280" height="58" rx="8"/>
+  <text class="name" x="250" y="154">AuthController</text>
+  <text class="note" x="250" y="175">HTTP requests/responses and sessions</text>
+
+  <line class="ln" x1="250" y1="188" x2="250" y2="226"/>
+
+  <rect class="box" x="110" y="228" width="280" height="58" rx="8"/>
+  <text class="name" x="250" y="252">AuthService</text>
+  <text class="note" x="250" y="273">Login and verification logic</text>
+
+  <line class="ln" x1="390" y1="257" x2="498" y2="257"/>
+  <rect class="box" x="500" y="228" width="300" height="58" rx="8"/>
+  <text class="name" x="650" y="252">EmailSender</text>
+  <text class="note" x="650" y="273">Abstraction for sending verification codes</text>
+
+  <line class="ln" x1="650" y1="286" x2="650" y2="326"/>
+  <rect class="box" x="500" y="328" width="300" height="58" rx="8"/>
+  <text class="name" x="650" y="352">ConsoleEmailSender</text>
+  <text class="note" x="650" y="373">Development implementation of email delivery</text>
+
+  <line class="ln" x1="200" y1="286" x2="145" y2="346"/>
+  <line class="ln" x1="300" y1="286" x2="370" y2="346"/>
+
+  <rect class="box" x="30" y="348" width="220" height="58" rx="8"/>
+  <text class="name" x="140" y="372">UserRepository</text>
+  <text class="note" x="140" y="393">Access user data</text>
+
+  <rect class="box" x="262" y="348" width="226" height="72" rx="8"/>
+  <text class="name" x="375" y="372">LoginCodeRepository</text>
+  <text class="note" x="375" y="393">Store/retrieve temporary</text>
+  <text class="note" x="375" y="409">verification codes</text>
+
+  <line class="ln" x1="140" y1="406" x2="215" y2="466"/>
+  <line class="ln" x1="375" y1="420" x2="290" y2="466"/>
+
+  <rect class="box" x="110" y="468" width="280" height="58" rx="8"/>
+  <text class="name" x="250" y="492">H2 Database</text>
+  <text class="note" x="250" y="513">Local development database</text>
+</svg>

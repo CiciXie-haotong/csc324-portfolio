@@ -6,7 +6,7 @@ Pages:
 
 - **Home** — introduction, featured project, competency overview
 - **Projects** — GrinnSkill case study
-- **Competencies** — index by area (Self-Learning, Design, Development, Verification, Advanced), a page per area, and any number of individual competency pages within each area
+- **Competencies** — index by area (Self-Learning, Design, Development, Verification, Advanced, Quality), a page per area, and any number of individual competency pages within each area
 - **Daybook** — chronological engineering log
 - **About** — biography and links
 
@@ -18,10 +18,10 @@ Requires Node.js 20.19+ or 22.12+ (Vite's minimum).
 npm install
 npm run dev       # start the dev server at http://localhost:5173
 npm run build     # type-check and build to dist/
-npm run preview   # serve the production build locally
+npm run preview -- --base /csc324-portfolio/   # serve the production build locally
 ```
 
-The preview server serves the build under `/csc324-portfolio/`, matching GitHub Pages; open the URL it prints.
+Run `npm run build` before previewing. The `--base` flag makes the preview server use the same `/csc324-portfolio/` path as GitHub Pages, so open http://localhost:4173/csc324-portfolio/. (In Git Bash on Windows, prefix the command with `MSYS_NO_PATHCONV=1` so the path is not rewritten.)
 
 ## Editing content
 
@@ -44,7 +44,7 @@ Each category has its own folder, and each folder can hold any number of compete
 ```
 src/content/competencies/
   _template.md
-  self-learning/   design/   development/   verification/   advanced/
+  self-learning/   design/   development/   verification/   advanced/   quality/
 ```
 
 To add a competency, copy `src/content/competencies/_template.md` into the right category folder and rename it. The folder sets the category and the file name becomes the URL (`development/testing-offers.md` → `/competencies/development/testing-offers`). It appears automatically on the Competencies index, its category page (`/competencies/development`), and the Home page counts. Front matter:
