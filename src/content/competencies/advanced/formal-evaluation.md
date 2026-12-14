@@ -88,7 +88,7 @@ PR #61 and PR #62 (the notification features I built)
 - Publication permission: all three participants agreed to public sharing of their anonymized questionnaires (author-confirmed; no separate written record). This permission does not cover the screenshots.
 - Kept private, not to be published: the original handwritten questionnaires (they contain participant names) and both screenshots (they contain usernames, avatars and a personal photo).
 - Historical support only, separate study and not combined with these results: [PR #130](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/130) “Add Formal Usability Evaluation and User Study Evidence” (November 16 study), CiciXie-haotong (me), merged 2026-11-30.
-- Generative AI tools: ChatGPT — questionnaire, task and study-post design; first-round analysis (received the original, unredacted questionnaire PDF). Claude Code — transcription, data organization, statistics, findings organization, repository checks, anonymized PDF and privacy check.
+- Generative AI tools: ChatGPT — discussion and suggestions for the questionnaire, tasks and evaluation posts before they were designed (did not receive the completed questionnaires). Claude Code — transcription, data organization, statistics, findings organization, repository checks, anonymized PDF and privacy check.
 
 ## Contribution
 
@@ -118,9 +118,7 @@ Danny and Oskar developed GrinnSkill with me, but they did not join this Decembe
 
 AI Usage:
 
-I used ChatGPT to help design the questionnaire, the standardized tasks and the evaluation posts.
-
-I gave the raw un-anonymized PDF to ChatGPT for first-round analysis.
+I discussed the questionnaire, the standardized tasks and the evaluation posts with ChatGPT for some suggestions, and then I designed and printed the questionnaire by myself before I started the sessions.
 
 I used Claude Code to transcribe the questionnaire, organize the data, compute the statistics, organize the qualitative findings and check the related code.
 
