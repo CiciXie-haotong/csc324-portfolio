@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { competencyPath, type Competency } from '../lib/content';
+import { competencyPath, getCategory, type Competency } from '../lib/content';
 import { StatusBadge } from './StatusBadge';
 
 interface CompetencyCardsProps {
@@ -25,7 +25,7 @@ export function CompetencyCards({ category, items }: CompetencyCardsProps) {
           <Link to={competencyPath(c)} className="card card--link">
             <StatusBadge status={c.status} />
             <h3 className="card__title">{c.title}</h3>
-            <p>{c.summary}</p>
+            <p className="card__meta">{getCategory(c.category)?.label} competency</p>
             <span className="text-link">
               View evidence <span aria-hidden="true">→</span>
             </span>

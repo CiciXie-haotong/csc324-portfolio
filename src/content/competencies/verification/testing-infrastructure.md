@@ -1,89 +1,157 @@
 ---
-title: Testing infrastructure
-summary: A test I wrote found a real bug in how post rating averages were calculated; I fixed it, and the failure can be reproduced on the commit before the fix.
-status: Ready for Review
-order: 45
+title: Testing Infrastructure
+status: Pending instructor confirmation
+order: 20
 ---
 
-## Overview
+## Location
 
-The official requirement (Sprint 2 planning slides) is:
+Official prompt (CSC 324 Portfolio requirements):
 
-> *Testing infrastructure: get testing infrastructure up early enough that you catch and fix a bug caught by your test suite.*
+> Testing infrastructure: Identify relevant components from your development infrastructure (IDE, build, etc.) that you use to test your project.
 
-I set up the backend test database (H2) at the start of backend development in **September**. In **November**, a test I wrote during a rating review caught a real bug: a post's average rating also counted ratings that the post's **author** gave to other people. I fixed the bug in the same PR, [#127](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/127).
+Repository: grinnell-csc324-fall-2026/skill-trade
 
-**Status: Ready for Review.**
+Reference commit: 24be6b6
 
-## Process
+Main test files:
 
-### Setting up the test infrastructure (September)
+backend/src/test/java/com/grinnskill/grinnskills/auth/AuthConcurrencyTests.java (5 concurrency test methods and the helper that starts several requests at the same time; lines 1–195: test methods lines 75–150, helpers lines 152–194)
 
-- **Sep 28:** I added the H2 database to the backend (commit [`b207199`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/b207199)).
-- **Sep 29:** I set up separate test properties, so that automated tests use a clean in-memory H2 database while development uses MySQL (commit [`7e6c588`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/7e6c588), PR [#16](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/16)). The first login PR already had 102 passing backend tests.
-- Later, teammates added more infrastructure. Oskar set up Vitest and Playwright for the frontend, and Danny added a Redis stand-in for tests. After merges, the school's Jenkins server runs the tests. That setup is Danny's and is not stored in the repository.
+backend/src/test/java/com/grinnskill/grinnskills/auth/AuthConcurrencyRepeatableReadTests.java (inherits the 5 tests and runs them again under REPEATABLE READ; lines 1–16)
 
-### The bug that a test caught (November 29)
+backend/src/test/java/com/grinnskill/grinnskills/auth/AuthServiceTests.java (lines 1–582)
 
-1. **What changed.** In PR #120, Danny made ratings two-way: both people in a completed exchange can rate each other.
-2. **What I tested.** I did a rating integration review after that change (Sprint 2.3). I wrote a test with a clear expectation: *a post's average should only include ratings that the post's owner received.* The test is `aPostsAverageLeavesOutTheRatingItsAuthorGave`.
-3. **What failed.** The test failed: **expected 5.0, but was 3.5**. The database query `RatingRepository.summariesByPost` averaged every rating on the exchange, including the rating the post author gave to the other person.
-4. **The fix.** I changed the query to count only ratings received by the post owner. After that, the full backend suite passed (691/691 at that time).
+backend/src/test/java/com/grinnskill/grinnskills/auth/AuthControllerTests.java (lines 1–448)
 
-### Proof that the test fails before the fix
+backend/src/test/java/com/grinnskill/grinnskills/auth/AuthExceptionHandlerTests.java (lines 1–105)
 
-The fix and the test are in the **same commit** ([`ea290c4`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/ea290c4)), so git history alone does not show the failing state. To check, on November 30 I ran the new test against the commit **just before** the fix (`ea290c4^`). It failed with exactly `expected:<5.0> but was:<3.5>`. On the current `main` it passes. My review document (`docs/rating-integration-review.md`) also records "690 / 691 before the fix".
+backend/src/test/java/com/grinnskill/grinnskills/auth/LoginCodeTests.java (lines 1–88)
 
-## My Contributions
+backend/src/test/java/com/grinnskill/grinnskills/auth/LoginCodeRepositoryTests.java (lines 1–116)
 
-- H2 test database setup (Sep 28–29).
-- The rating integration review, the test that found the bug, and the fix (PR #127).
-- A second, smaller example in PR [#110](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/110): my test `aFractionalRatingIsRejected` checks that a rating like 4.5 is rejected. The JSON library was silently turning 4.5 into 4. I fixed it with one configuration line (`accept-float-as-int=false`). If I remove that line, the test fails (expected 400, got 200). The PR does not say the test failed *first*, so this is weaker evidence.
+backend/src/test/java/com/grinnskill/grinnskills/auth/SessionCookieTests.java (lines 1–68)
 
-Not claimed: in PRs #113, #118, and #126 I wrote **regression tests for bugs that were already known**. Those tests protect the fixes, but they did not *discover* the bugs.
+The code under test:
 
-## Evidence
+backend/src/main/java/com/grinnskill/grinnskills/auth/AuthService.java (the login logic, the code verification, the row lock, and the READ_COMMITTED setting; lines 1–263, READ_COMMITTED line 39, row lock lines 104 and 164)
 
-| What | Link |
-| --- | --- |
-| Bug fix + tests | [PR #127](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/127), commit [`ea290c4`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/ea290c4) |
-| The test (on `main`) | [`ExchangeControllerTests.java` L1246](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/test/java/com/grinnskill/grinnskills/exchange/ExchangeControllerTests.java#L1246) |
-| Review write-up | `docs/rating-integration-review.md` (added in PR #127) |
-| H2 test setup | [`b207199`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/b207199), [`7e6c588`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/7e6c588) |
-| Second example | [PR #110](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/110) |
-| Change that introduced the bug | PR #120 (Danny) |
+Infrastructure and process files:
 
-Reproduction result on the commit before the fix (November 30):
+backend/mvnw (Maven wrapper, run backend tests with ./mvnw test; lines 1–295)
 
-```
-ExchangeControllerTests.aPostsAverageLeavesOutTheRatingItsAuthorGave
-JSON path "$.averageRating" expected:<5.0> but was:<3.5>
-Tests run: 78, Failures: 1
-```
+backend/src/test/resources/application.properties (H2 test configuration; lines 1–34, H2 line 4)
 
-> 🔒 Links to `grinnell-csc324-fall-2026/skill-trade` point to a **private course repository**. They need access to the course GitHub organization.
+frontend/package.json (the check script runs lint, test and build in order; line 13)
 
-### Limitations
+docs/security-audit.md (the original security audit that listed the login concurrency problems; lines 305–311 problems confirmed before the fix, lines 320 and 364 isolation fault injection)
 
-- The test infrastructure was ready in September, but this bug was caught late in the semester (November 29).
-- Tests do not run automatically on pull requests. Jenkins runs them only after a merge to `main`.
+docs/code-quality-process.md (the testing and code quality process document; line 65 no PR checks, line 97 gap G1)
 
-### Daybook entries
+Related PRs and commits:
 
-- [Sep 29: H2 as the in-memory test database](#/daybook#entry-2026-09-29-login-backend)
-- [Oct 7: our plan for a basic test suite and build CI](#/daybook#entry-2026-10-07-sprint-1-2-plan)
-- [Nov 29: the rating-average bug found by a test](#/daybook#entry-2026-11-29-account-deletion-rating-bug)
+PR #118 "Fix #76: Harden login verification and session security"
 
-## Reflection
+PR #124 "Docs #81: Improve code quality and PR review process"
 
-The rating-average bug demonstrated the value of testing a feature against a clear specification. A regression test checked that the displayed average included only ratings received by the post owner. The test reproduced the incorrect result on the version before the fix and passed after the correction. This provided concrete evidence that the test could detect the bug. In future work, I would like to record the failing test separately from the fix so that the development history shows the process more clearly.
+PR #126 "Fix #71: Safe account deletion and anonymization" (reused the same concurrency test pattern)
 
-## Lessons Learned
+PR #129 "Strengthen Frontend Linting and Add Optional Pre-commit Checks"
 
-- Write tests based on the expected behavior rather than simply copying the current implementation.
-- Recording a failing regression test separately can make the bug-fixing process easier to demonstrate.
-- When a shared feature changes, test the other components that depend on it.
+Commit 7e6c588 (Sep 29, H2 as the in-memory test database, and MySQL for development)
 
-## AI Use
+Fault injection evidence (2026-12-05, separate scratch copies, run by Claude Code under my instruction; the project repo was not changed):
 
-While working on GrinnSkill, I used Claude (through Claude Code) as a programming assistant. 31 of my 51 GrinnSkill commits include a `Co-Authored-By: Claude` line. I also used Claude Code to collect evidence from my GitHub records and draft this page, and I reviewed and modified it. The reproduction run on November 30 was done with Claude Code's help.
+AuthConcurrencyTests (normal code): 25/25 runs passed.
+
+AuthConcurrencyRepeatableReadTests (normal code): 25/25 runs passed.
+
+AuthConcurrencyRepeatableReadTests with READ_COMMITTED removed: 5/25 passed, 20 failures. This number belongs to the REPEATABLE READ test variant, not to both test classes.
+
+AuthConcurrencyTests with the verifyCode row lock removed: 15/25 passed, 10 failures.
+
+### Displayed evidence
+
+<div class="evidence-gallery">
+<figure class="evidence-figure"><a href="images/daybook/2026-11-22.jpg" target="_blank" rel="noopener"><img src="images/daybook/2026-11-22-sm.jpg" alt="Handwritten notebook page, November 22, 2026" width="960"></a><figcaption>Handwritten notebook page, November 22, 2026 · <a href="#/daybook#entry-2026-11-22-login-security">Daybook entry</a> · <a href="images/daybook/2026-11-22.jpg" target="_blank" rel="noopener">Full size</a></figcaption></figure>
+<figure class="evidence-figure"><a href="images/daybook/2026-12-05.jpg" target="_blank" rel="noopener"><img src="images/daybook/2026-12-05-sm.jpg" alt="Handwritten notebook page, December 5, 2026" width="960"></a><figcaption>Handwritten notebook page, December 5, 2026 · <a href="#/daybook#entry-2026-12-05">Daybook entry</a> · <a href="images/daybook/2026-12-05.jpg" target="_blank" rel="noopener">Full size</a></figcaption></figure>
+</div>
+
+### Evidence references
+
+- Repository: [`grinnell-csc324-fall-2026/skill-trade`](https://github.com/grinnell-csc324-fall-2026/skill-trade) (private course repository; GitHub links need course-organization access). File links are pinned to commit `24be6b6` (`main`, November 30, 2026).
+- Test code (git blame at `24be6b6`):
+- [Commit `bff3232`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/bff3232) (PR #129) — CiciXie-haotong (me), 2026-11-29; `Co-Authored-By: Claude` line: yes
+  - [`backend/src/test/java/com/grinnskill/grinnskills/auth/AuthConcurrencyTests.java`, lines 1–195](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/test/java/com/grinnskill/grinnskills/auth/AuthConcurrencyTests.java#L1-L195) — test methods 75–150 (5 tests, each `@RepeatedTest(5)`), helpers 152–194; CiciXie-haotong (me) 193/195 lines, Danny 2/195
+  - [`backend/src/test/java/com/grinnskill/grinnskills/auth/AuthConcurrencyRepeatableReadTests.java`, lines 1–16](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/test/java/com/grinnskill/grinnskills/auth/AuthConcurrencyRepeatableReadTests.java#L1-L16) — `@SpringBootTest(properties = "spring.datasource.hikari.transaction-isolation=TRANSACTION_REPEATABLE_READ")` (line 14); CiciXie-haotong (me) 16/16 lines
+  - [`backend/src/test/java/com/grinnskill/grinnskills/auth/AuthServiceTests.java`, lines 1–582](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/test/java/com/grinnskill/grinnskills/auth/AuthServiceTests.java#L1-L582): CiciXie-haotong (me) 582/582 lines
+  - [`backend/src/test/java/com/grinnskill/grinnskills/auth/AuthControllerTests.java`, lines 1–448](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/test/java/com/grinnskill/grinnskills/auth/AuthControllerTests.java#L1-L448): CiciXie-haotong (me) 331/448 lines, Danny 117/448 (not changed by PR #118)
+  - [`backend/src/test/java/com/grinnskill/grinnskills/auth/AuthExceptionHandlerTests.java`, lines 1–105](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/test/java/com/grinnskill/grinnskills/auth/AuthExceptionHandlerTests.java#L1-L105): CiciXie-haotong (me) 103/105 lines, Danny 2/105
+  - [`backend/src/test/java/com/grinnskill/grinnskills/auth/LoginCodeTests.java`, lines 1–88](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/test/java/com/grinnskill/grinnskills/auth/LoginCodeTests.java#L1-L88): CiciXie-haotong (me) 88/88 lines
+  - [`backend/src/test/java/com/grinnskill/grinnskills/auth/LoginCodeRepositoryTests.java`, lines 1–116](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/test/java/com/grinnskill/grinnskills/auth/LoginCodeRepositoryTests.java#L1-L116): CiciXie-haotong (me) 104/116 lines, Danny 12/116
+  - [`backend/src/test/java/com/grinnskill/grinnskills/auth/SessionCookieTests.java`, lines 1–68](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/test/java/com/grinnskill/grinnskills/auth/SessionCookieTests.java#L1-L68): CiciXie-haotong (me) 63/68 lines, Danny 5/68
+  - [`backend/src/test/java/com/grinnskill/grinnskills/profile/AccountDeletionConcurrencyRepeatableReadTests.java`, lines 1–14](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/test/java/com/grinnskill/grinnskills/profile/AccountDeletionConcurrencyRepeatableReadTests.java#L1-L14) — the same REPEATABLE READ pattern reused in PR #126
+- Code under test: [`backend/src/main/java/com/grinnskill/grinnskills/auth/AuthService.java`, lines 1–263](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/auth/AuthService.java#L1-L263) — `@Transactional(isolation = Isolation.READ_COMMITTED, …)` line 39; `findByEmailForUpdate` (row lock) lines 104 and 164
+- Infrastructure:
+  - [`backend/mvnw`, lines 1–295](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/mvnw#L1-L295) — Maven wrapper (`./mvnw test`), from Danny’s backend scaffold (commit `c51707c`)
+  - [`backend/src/test/resources/application.properties`, lines 1–34](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/test/resources/application.properties#L1-L34) — H2 in-memory test database (line 4); created by CiciXie-haotong (me) in commit `7e6c588` (PR #16); file blame: CiciXie-haotong (me) 17/34 lines, Danny 7 (+6 as `wenyifan`), Oskar 4
+  - [`frontend/package.json`, lines 11–13](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/frontend/package.json#L11-L13) — `test` (`vitest run`, Oskar) line 11; `check` (`npm run lint && npm test && npm run build`, CiciXie-haotong (me), PR #129) line 13
+  - [`backend/src/test/java/com/grinnskill/grinnskills/support/RedisTestSupport.java`, lines 1–46](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/test/java/com/grinnskill/grinnskills/support/RedisTestSupport.java#L1-L46) — Redis test stand-in (jedis-mock), Danny, PR #119
+  - [`backend/scrips/DEPLOYMENT.md`, lines 7–14](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/scrips/DEPLOYMENT.md#L7-L14) — Jenkins `GrinnSkills-Auto-Main` / `GrinnSkills-CD` runs the backend and frontend tests after a change reaches `main` (Danny). The Jenkins configuration is not in the repository and could not be checked directly; the latest repository record is [PR #133](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/133) (Danny, merged 2026-11-30): Jenkins builds #42 and #43 failed in the tests.
+- Documents:
+  - [`docs/security-audit.md`, lines 1–297](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/security-audit.md#L1-L297) — the original static security audit, committed by Danny (commit `775d4b1`, 2026-11-15, PR #109; `Co-Authored-By: Claude` line: yes); item 1 (concurrent requests bypass the code attempt limit) at line 40
+  - [`docs/security-audit.md`, lines 298–387](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/security-audit.md#L298-L387) — my Issue #76 investigation and fixes (commit `9a90d86`, PR #118): problems confirmed by tests before the fix, lines 305–311; isolation fault injection, lines 320 and 364; lock revert, line 363. [Issue #76](https://github.com/grinnell-csc324-fall-2026/skill-trade/issues/76) “Review authentication and exchange security” was opened by CiciXie-haotong (me) on 2026-11-02
+  - [`docs/code-quality-process.md`, lines 60–69](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/code-quality-process.md#L60-L69) — “What runs automatically”: nothing on pull requests (line 65); gap G1 (line 97); written by CiciXie-haotong (me), PR #124
+- Fault injection, December 5, 2026 (separate scratch copies of `24be6b6`, H2 only; the project repository was not changed): `AuthConcurrencyTests` unchanged 25/25 passed; `AuthConcurrencyRepeatableReadTests` unchanged 25/25 passed; `AuthConcurrencyRepeatableReadTests` with `isolation = Isolation.READ_COMMITTED` removed from `AuthService` line 39: 5/25 passed, 20 failed; `AuthConcurrencyTests` with `verifyCode`’s `findByEmailForUpdate` (line 164) replaced by `findByEmail`: 15/25 passed, 10 failed
+- [PR #118](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/118) “Fix #76: Harden login verification and session security” — opened and merged by CiciXie-haotong (me), 2026-11-23 (UTC); commit [`9a90d86`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/9a90d86), merge commit [`d140531`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/d140531); no GitHub review
+- [PR #124](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/124) “Docs #81: Improve code quality and PR review process” — opened and merged by CiciXie-haotong (me), 2026-11-26 (commit `27de490`)
+- [PR #126](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/126) “Fix #71: Safe account deletion and anonymization” — opened by CiciXie-haotong (me), merged by Danny, 2026-11-29 (commit `c9775d6`)
+- [PR #129](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/129) “Strengthen Frontend Linting and Add Optional Pre-commit Checks” — opened and merged by CiciXie-haotong (me), 2026-11-29 (commit `bff3232`)
+- [PR #16](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/16) “Add email verification login backend” — contains commit [`7e6c588`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/7e6c588) (2026-09-29)
+- Teammates’ testing infrastructure (not claimed): [PR #125](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/125) Playwright end-to-end tests (Oskar); [PR #136](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/136) “Test coverage: measure it, show it on GitHub (Actions) and in VS Code” (Oskar) — merged 2026-12-07 by Dannywen1213dup (Danny), after the reference commit `24be6b6`
+
+## Contribution
+
+My contribution:
+
+In September I set up the H2 in-memory test database (commit 7e6c588), so the backend tests do not need a real MySQL database. This is the base of the one-command test run.
+
+In PR #118 I added 22 new test methods for login security: AuthConcurrencyTests (5), AuthExceptionHandlerTests (5), AuthServiceTests (8), LoginCodeTests (2), LoginCodeRepositoryTests (1), and SessionCookieTests (1).
+
+I created AuthConcurrencyRepeatableReadTests, which inherits the 5 concurrency tests and runs them again under a different transaction isolation level. So the same 5 tests are reused and run in two environments, 25 runs each, 50 runs in total.
+
+In PR #126 I reused the same concurrency test pattern for the account deletion tests.
+
+In PR #124 I wrote docs/code-quality-process.md, which records how we run tests and also records the problem that we do not have PR-level CI yet.
+
+In PR #129 I added npm run check, which runs lint, test and build in one command and stops at the first failure.
+
+Teammate contribution:
+
+Danny set up the first Maven/JUnit test configuration in the project, and he set up Jenkins, which runs the tests after a merge to main. Jenkins is his work, I do not claim it.
+
+Danny also added the Redis test stand-in for session tests.
+
+Oskar set up Vitest for the frontend and wrote the Playwright end-to-end tests.
+
+Oskar opened PR #136 for GitHub Actions PR-level CI, and Danny merged it on December 7, 2026, so now we have PR-level CI after the reference commit.
+
+AI usage:
+
+Commit 7e6c588 has a Co-Authored-By: Claude line. The PR #118, #124 and #126 commits do not have this line, but this does not mean I never used AI there.
+
+I used Claude to help me design the concurrency test setup, especially how to start several threads at the same time and how to repeat the same test five times.
+
+The Dec 5 fault injection experiment was run by Claude Code under my instruction, in separate scratch copies. I read the result table and checked that the pass and fail counts match the expected behavior.
+
+I decided the test direction myself: I wanted to test the real security rule from the audit, for example "at most 5 wrong codes" and "resend limit", not only test the happy path.
+
+## Mastery
+
+### How have you automated your tests so that they both take "1-click" to run and run automatically as part of build validation.
+
+For the local part, in the backend folder one command ./mvnw test runs all the backend tests, and the tests use the H2 in-memory database, so I do not need to set up MySQL by hand. On the frontend, one command npm run check runs lint, then test, then build, and if one step fails the next step does not run. For the automatic build validation part, Danny's Jenkins job runs the backend and frontend tests after a change is merged to main. I want to be honest about the limit: at the November 30 snapshot we did not have a merged PR-level CI yet, so the tests run automatically after merge, not before merge; but later Oskar's PR #136 for GitHub Actions was merged on December 7, 2026, so after that we had PR-level CI.
+
+### Describe a specific occurrence in which your testing infrastructure saved you and/or your team work?
+
+The best example is the login concurrency problem in PR #118. The login system had race conditions: when 8 wrong-code requests arrive at the same time, the old code checked all 8 instead of stopping at 5; when several correct-code requests arrive together, sometimes it returned HTTP 500; and when 4 resend requests arrive together, all 4 sent email. These problems are very hard to find with normal one-request-at-a-time tests, because a single request passes in both the broken and the fixed version. With the concurrency test infrastructure, I can start many requests at the same time, and the test infrastructure does two separate things: running the same test five times raises the chance to catch a race condition, and running it again under REPEATABLE READ checks whether the READ_COMMITTED setting that AuthService sets explicitly really takes effect. We also did a fault injection check on Dec 5, run by Claude Code under my instruction in separate scratch copies: the normal AuthConcurrencyTests and the normal AuthConcurrencyRepeatableReadTests both passed 25/25 runs; in the REPEATABLE READ test class with READ_COMMITTED removed, only 5/25 passed; and in AuthConcurrencyTests with the verifyCode row lock removed, 15/25 passed. One limit is that these experiments run on H2, not real MySQL, so this does not fully prove all the lock behavior in real MySQL, but it still shows the test infrastructure can really catch the problem and saves us from manually sending many requests and checking the database by hand every time we change the login code.

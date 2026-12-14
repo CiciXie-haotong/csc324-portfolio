@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Markdown } from '../components/Markdown';
 import { featuredProjectSlug, site } from '../content/site';
 import { COMPETENCY_CATEGORIES, competenciesIn, daybook, getProject } from '../lib/content';
 
@@ -12,7 +13,7 @@ export function HomePage() {
         <div className="container hero__inner">
           <p className="eyebrow reveal">{site.course} · Grinnell College</p>
           <h1 className="hero__title reveal">{site.name}</h1>
-          <p className="hero__lead reveal">{site.tagline}</p>
+          <Markdown source={site.tagline} className="hero__lead reveal" />
           <div className="hero__actions reveal">
             <Link to={featured ? `/projects/${featured.slug}` : '/projects'} className="button">
               Read the GrinnSkill case study
@@ -55,10 +56,6 @@ export function HomePage() {
           <h2 id="competency-heading" className="section-title">
             Competency overview
           </h2>
-          <p className="section-lead">
-            Evidence for the CSC 324 competency areas. Each page follows the same template so the work can be reviewed
-            consistently.
-          </p>
           <ul className="category-grid">
             {COMPETENCY_CATEGORIES.map((cat) => {
               const count = competenciesIn(cat.id).length;

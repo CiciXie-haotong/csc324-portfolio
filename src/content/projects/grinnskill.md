@@ -5,142 +5,59 @@ stack: Java, Spring Boot, Spring Data JPA, MySQL, Redis, Elasticsearch, React (J
 repo: https://github.com/grinnell-csc324-fall-2026/skill-trade
 ---
 
-GrinnSkill is a skill-exchange web app that I built with Danny and Oskar as our team project for CSC 324: Software Development and Design at Grinnell College (Fall 2026). Students trade what they can make, do, or teach without using money. This page focuses on the parts I worked on and gives credit to my teammates for theirs.
+GrinnSkill is a campus skill-exchange web application for Grinnell College students, built in CSC324 Software Design and Development in Fall 2026. The goal is to help students exchange skills with each other, not only to post a service advertisement. A key design idea is that every post contains both a supply and a demand, so the exchange can be reciprocal: one student offers something and also says what they want in return. The main flow is campus email login, create a post, discover and match, send and accept offers, exchange and chat, and finally complete and rate.
+
+The team has three members. I am mainly responsible for the data modeling for my own features (including the User, LoginCode, Offer, Exchange, ChatMessage and notification entities), the authentication, the offers, the exchanges, the chat, the notifications, the research work and the quality improvements. Danny is mainly responsible for the backend infrastructure, the deployment, the matching, the search, the rating, the reporting and the admin features. Oskar is mainly responsible for the frontend, the posts, the filtering, the categories, the UI design, the tutorial, the frontend testing and the GitHub Actions. This is the main split of work, not a claim that each feature is fully done by one person.
 
 > 🔒 The GrinnSkill repository (`grinnell-csc324-fall-2026/skill-trade`) is **private** to the course GitHub organization. The repository and pull request links on this site need access to it.
 
-## My Contributions
+## Motivation, needfinding, and prototype
 
-I was the team's main developer for **login, offers and exchanges, private chat, and notifications**. I also worked on testing, security, and code quality. My main contributions, with evidence:
+GrinnSkill comes from a simple motivation: students have different skills and different needs, but it is not always easy to find the right person and to agree on a fair exchange, and trust inside a campus community is also a concern. We used a human-centered design process to understand the problem. On September 9 we did face-to-face student interviews to learn what skills people want to exchange and what concerns they have. In September we used Mind Mapping, SCAMPER and World's Worst Idea for ideation. I drew the prototype pages, and with GPT I turned them into an interactive prototype, then we tested it with three participants. The early prototype study gave us feedback for the later interface design and development, for example the category names, the supply/demand filter and the search. On December 12 we did a formal evaluation with three participants using the real system, and this recent evaluation gives us further usability feedback for future improvement, but I do not say these new findings are already fixed.
 
-- **Grinnell-only login.** Six-digit email codes, delivered with Resend, plus later security hardening. PRs [#16](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/16), [#25](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/25), [#39](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/39), [#118](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/118).
-- **Offers and exchanges.** An exchange ends only when both people agree to Complete or Cancel. PRs [#56](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/56), [#58](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/58), [#100](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/100), [#102](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/102).
-- **Private chat.** Text and photo messages, polling recovery, and message previews. PRs [#57](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/57), [#63](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/63), [#64](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/64), [#113](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/113), [#115](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/115).
-- **Notifications and unread messages.** PRs [#61](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/61), [#62](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/62).
-- **Shared permission checks** (`ExchangeAccess`), PR [#123](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/123), and **safe account deletion**, PR [#126](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/126).
-- **Testing and quality.**
-  - Most backend tests, and a rating bug found by a test (PR [#127](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/127)).
-  - SpotBugs static analysis (PR [#128](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/128)).
-  - Strict linting and a pre-commit hook (PR [#129](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/129)).
-- **Design and research.**
-  - My needfinding interviews.
-  - Prototype 2 and its test with three people.
-  - The hand-drawn category icons.
-  - A usability study of the MVP in November.
-- **Planning.** Sprint documents, the backlog, the retrospective, and the Sprint 2 plan and issues.
+## Architecture, implementation, and testing
 
-**Teammates' main areas (not mine):**
+The system uses a client-server architecture. The frontend is React with Vite, and it calls the backend through a REST API with JSON. The backend is Java 21 with Spring Boot, and it uses a layered structure: controller for the API endpoints, service for the business logic and repository for the data access. The persistent storage is MySQL, the backend tests use H2 in-memory database, the sessions use Redis with Sa-Token, Elasticsearch supports the matching and the related search functions, the login email uses Resend, and the CI uses Jenkins and later GitHub Actions.
 
-- **Oskar:** posts, the feed, the UI redesign that uses my icons, profile privacy settings, the walkthrough tutorial, client-side caching, and Playwright tests.
-- **Danny:** search and matching, two-way ratings, reporting, Redis login sessions, admin tools, and deployment (GitHub Actions, then Jenkins).
+For my own implementation, I would like to highlight three parts. First, the authentication: the campus email verification with a six-digit login code through Resend, and the later concurrency protection and failed-attempt handling in PR #118. Second, the exchange lifecycle: the offers, the exchanges and the chat, with the chat reliability improvement in PR #113, the last-message preview in PR #115 and the pending-request notification indicator in PR #135. Third, the permission abstraction in PR #123, where I moved the scattered permission checks into one shared ExchangeAccess class, so the authorization behavior is more consistent and there is less duplication. I also did the safe account deletion in PR #126, where the user record is anonymized instead of hard deleted and the related data is cleaned up in a controlled way while the necessary historical exchange, chat and rating records are kept, and the rating correctness fix in PR #127, where the post average was counting the wrong ratings. The testing and quality work includes JUnit and Vitest tests, the Oxlint rules, the optional pre-commit hook, the SpotBugs static analysis and the quality process audit.
 
-The detailed evidence is on my [competency pages](#/competencies).
+## Future work
 
-## Motivation
+- Integrate linting, building and static analysis into the CI, and require non-author approvals and status checks before merging.
+- Add isolated MySQL integration tests, because H2 cannot fully verify the MySQL-specific behavior.
+- Improve the function-level documentation, including Javadoc, JSDoc and the API documentation.
+- Improve usability based on the user feedback, for example the tutorial and the notification feedback.
 
-Students at Grinnell have many skills: baking, tutoring, driving, drawing, and more. But they have no simple, safe way to trade those skills with each other without money. GrinnSkill lets a student post what they offer and what they would accept in return. Other students can find the post and send an offer.
+## Evidence references
 
-From our needfinding, I found that **trust and safety** are central problems for this kind of exchange. That is why the app is limited to Grinnell accounts, and why profile details are private by default.
-
-## Needfinding
-
-In September, each team member interviewed or observed different students. In my interviews I collected the services students wanted. I also turned their concerns into user needs: reliability, package security, privacy, pet safety, account security, food safety, and quality. More details are on my [Design](#/competencies/design/grinnskill-design) page. (The original notes are in the private team repository and are not copied here, because they include real names.)
-
-## Prototype
-
-I built **Prototype 2**: a card-grid home page with hand-drawn category icons, a Supply/Demand toggle, and a search bar. I tested it with three participants:
-
-- all three understood the icons;
-- they rated how easy the icons were to use at 10, 8, and 9 out of 10;
-- two of three found one icon ("Errands") confusing;
-- two of three preferred filters to search.
-
-From these results I wrote nine design recommendations, such as adding text labels under icons.
-
-Two of my hand-drawn category icons, which later became the category filters in the app's navigation:
-
-![Hand-drawn food and cooking category icon](images/category-icon-food.png)
-
-![Hand-drawn tutoring category icon](images/category-icon-tutoring.png)
-
-## Architecture
-
-| Layer | Technology |
-| --- | --- |
-| Frontend | React (JavaScript/JSX), Vite, React Router; Vitest and Playwright for tests; Oxlint |
-| Backend | Java, Spring Boot, Spring Data JPA |
-| Database | MySQL (H2 in-memory database for automated tests) |
-| Sessions and search | Redis with Sa-Token for login sessions (Danny); Elasticsearch for search and matching (Danny) |
-| Email | Resend for login codes (console mode in development and tests) |
-| Deployment | Jenkins on a school server (Danny) |
-
-My first login design from September 28 (before the switch to MySQL, Resend, and Redis sessions) is redrawn in my [Daybook](#/daybook#entry-2026-09-28-architecture-decomposition) as an example of the early architecture.
-
-The React frontend calls a JSON REST API under `/api/...`. Each backend feature has its own package, such as `auth`, `post`, `exchange`, `profile`, and `report`. Each package has a controller, a service, a repository, and an exception handler.
-
-The main data entities in my part of the app are:
-
-- `User` and `LoginCode` (login);
-- offers and exchanges, with end requests for Complete and Cancel;
-- chat messages and per-user read positions;
-- ratings, which are linked to completed exchanges.
-
-## Implementation
-
-### Login
-
-A student enters their Grinnell username, and the backend sends a 6-digit code to their `@grinnell.edu` address.
-
-- A code expires after 10 minutes.
-- A code can be resent only after a 60-second cooldown.
-- After 5 wrong attempts, the code locks.
-
-In PR #118 I added row locks, so that two parallel guesses cannot get around the attempt limit. In the same PR I kept failed attempts across resends, made the cooldown grow after repeated lockouts, and added `SameSite=Lax` cookies. Danny later moved login sessions to Redis-backed cookies (PR #119).
-
-### Offers and exchanges
-
-An offer starts as **PENDING**. The post owner can accept it, which creates an **ACTIVE** exchange, or decline it. The sender can withdraw it.
-
-An exchange ends only when **both** people agree. One person asks to Complete or Cancel, and the other accepts or rejects. Only **COMPLETED** exchanges can be rated.
-
-If two people act at the same time, row locks and unique keys turn the conflict into a clear **409** error.
-
-### Private chat
-
-Each exchange has its own chat, and only its two participants can see it. Anyone else gets a **404**, as if the chat did not exist.
-
-- Messages load in pages, and new messages arrive by polling.
-- After the exchange ends, the chat becomes read-only.
-- I added photo messages, a 15-second timeout that recovers stalled polling (#113), and latest-message previews in the sidebar (#115).
-
-### Notifications
-
-A badge shows pending offers, end requests, and unread messages. Each user has a read position for each chat, and it only moves forward.
-
-### Account deletion
-
-Deleting an account anonymizes it instead of removing the database row. This keeps the other person's exchange history and ratings. Deletion also cancels active exchanges, closes pending offers, and ends old login sessions.
-
-## Testing
-
-On November 30, 2026, the current `main` branch had:
-
-- **719 backend tests**, all passing, with **87.2% line coverage** and **77.2% branch coverage** (measured with JaCoCo on a copy of the code);
-- **506 frontend tests**, all passing;
-- Playwright end-to-end tests (written by Oskar; not counted here).
-
-I wrote most of the backend tests. They include permission tests, invalid-input tests, and concurrency tests. One of my tests found a real bug in post rating averages ([Testing infrastructure](#/competencies/verification/testing-infrastructure)). Tests run on Jenkins after a merge, but **not yet automatically on pull requests**.
-
-## Future Work
-
-From the team's plans and my user study:
-
-- automatic checks on every pull request and required code reviews (in progress);
-- a heuristic evaluation of the near-final product;
-- synonym search ("cat" should also find "kitten") and user blocking, which were suggested in user testing;
-- highlighting compatible exchanges, which the backend already supports;
-- more Javadoc for controller and service methods.
+- [PR #16](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/16) “Add email verification login backend” — opened by CiciXie-haotong (me), merged 2026-09-30
+- [PR #25](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/25) “Add login frontend flow” — opened by CiciXie-haotong (me), merged 2026-10-05
+- [PR #39](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/39) “Add Resend email delivery for login verification codes” — opened by CiciXie-haotong (me), merged 2026-10-12
+- [PR #118](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/118) “Fix #76: Harden login verification and session security” — opened by CiciXie-haotong (me), merged 2026-11-23
+- [PR #56](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/56) “Add offers and exchanges backend with mutual Complete/Cancel” — opened by CiciXie-haotong (me), merged 2026-10-12
+- [PR #57](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/57) “Add persistent exchange chat messages and REST API” — opened by CiciXie-haotong (me), merged 2026-10-13
+- [PR #58](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/58) “Add offers, exchanges, and chat to the frontend” — opened by CiciXie-haotong (me), merged 2026-10-14
+- [PR #100](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/100) “feat: Require linked posts for exchange offers” — opened by CiciXie-haotong (me), merged 2026-11-09
+- [PR #102](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/102) “feat: Display both linked posts in exchange chat” — opened by CiciXie-haotong (me), merged 2026-11-09
+- [PR #63](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/63) “Add private photo messages to exchange chats (backend)” — opened by CiciXie-haotong (me), merged 2026-10-16
+- [PR #64](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/64) “Add photo messages to the exchange chat (frontend)” — opened by CiciXie-haotong (me), merged 2026-10-16
+- [PR #113](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/113) “fix: recover chat polling after stalled requests” — opened by CiciXie-haotong (me), merged 2026-11-16
+- [PR #115](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/115) “Add latest chat message previews to exchange sidebar” — opened by CiciXie-haotong (me), merged 2026-11-16
+- [PR #61](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/61) “Add notification counts and per-user chat read tracking” — opened by CiciXie-haotong (me), merged 2026-10-16
+- [PR #62](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/62) “Show notification badges for offers, end requests, and unread chats” — opened by CiciXie-haotong (me), merged 2026-10-16
+- [PR #123](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/123) “Refactor #79: Centralize exchange and rating permission checks” — opened by CiciXie-haotong (me), merged 2026-11-23
+- [PR #126](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/126) “Fix #71: Safe account deletion and anonymization” — opened by CiciXie-haotong (me), merged 2026-11-29
+- [PR #127](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/127) “Fix post rating averages and strengthen rating integration tests” — opened by CiciXie-haotong (me), merged 2026-11-29
+- [PR #128](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/128) “feat: add SpotBugs static analysis and verification evidence” — opened by CiciXie-haotong (me), merged 2026-11-29
+- [PR #129](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/129) “Strengthen Frontend Linting and Add Optional Pre-commit Checks” — opened by CiciXie-haotong (me), merged 2026-11-29
+- [PR #130](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/130) “Add Formal Usability Evaluation and User Study Evidence” — opened by CiciXie-haotong (me), merged 2026-11-30
+- [PR #135](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/135) “Show Red Dot for Pending Exchange Requests” — opened by CiciXie-haotong (me), merged 2026-12-07 by Danny (after the November 30 snapshot)
+- Competency pages: [all competencies](#/competencies); related pages: [Medium-scale Architecture](#/competencies/development/medium-scale-architecture), [Medium-scale Abstraction](#/competencies/development/medium-scale-abstraction), [Needfinding](#/competencies/design/needfinding), [Ideation](#/competencies/design/ideation), [Prototyping](#/competencies/design/prototyping), [Evaluation](#/competencies/design/evaluation), [Formal Evaluation](#/competencies/advanced/formal-evaluation), [Testing Strategies](#/competencies/verification/testing-strategies), [Testing Infrastructure](#/competencies/verification/testing-infrastructure), [Quality](#/competencies/quality/codebase-quality)
 
 ## Acknowledgements and AI Use
 
-GrinnSkill is a team project by Danny, Oskar, and me. I used Claude (through Claude Code) as a programming assistant on GrinnSkill. 31 of my 51 GrinnSkill commits include a `Co-Authored-By: Claude` line. This portfolio's text was drafted with Claude Code from my GitHub records, and I reviewed and modified it.
+During the GrinnSkill project, I used several AI tools in software development. I used Claude Code for code implementation, debugging, writing unit and regression tests, refactoring, technical documentation, and the setup of Oxlint, the pre-commit hook and SpotBugs. I used ChatGPT for technical research, troubleshooting, turning my hand-drawn prototype into an interactive prototype, and helping design the formal evaluation tasks and questionnaire. My job in this work is to define the requirements, select the technical approach, review the AI-assisted implementation, verify the test results, find the real problems and make the design decisions, and also talk with my teammates about the implementation and the integration.
+
+For the portfolio website and Daybook, Claude Code helped build the website structure, collect the GitHub evidence and verify it, and insert my written text into the correct page. The Daybook shows 46 photos of my handwritten notebook (three redacted), and some of these photos are also displayed on competency pages. Some notebook content was supplemented retrospectively from my recollection, with AI-assisted factual verification against project records, not copied from earlier AI-generated prose. I also used Claude Code to prepare the anonymized Formal Evaluation PDF, which is now public. ChatGPT and Claude also helped organize the writing materials for each competency. Still remaining on the current website are AI-compiled evidence-reference lists, the 14 Daybook "Related records" lines and Daybook front matter, the "Displayed evidence" captions and labels, the two "Provisional questions, pending instructor confirmation" labels, and the two Sep 28 SVG recreations (linked, not displayed). As for unpublished historical AI-assisted materials, there is the Before/After diagram, which is not published on the website, and the GPT interactive prototype, which is also not displayed in the portfolio.
+
+I want to be honest about the earlier version. The portfolio I published on November 30 had some portfolio prose drafted by AI, and the course does not allow text-predictive generative AI tools to write the portfolio prose. To fix this, I worked with Claude Code to re-check the evidence for all 16 competencies and I reviewed the results myself, and I rewrote the main competency prose by myself, so the old AI-drafted text is replaced by author-written text. The AI-assisted Daybook transcriptions and the AI titles, tags and placeholder texts were also removed, and all 16 front-matter summaries, the two status notes and the 10 "Recorded authorship facts" blocks were also removed. The professor approved revising this disclosure paragraph on Dec 14, but this is not a confirmation of any competency.

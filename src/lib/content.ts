@@ -35,36 +35,37 @@ function published(files: Record<string, string>): [string, string][] {
 
 /* ---------- Competencies ---------- */
 
+// Categories follow the official CSC 324 Portfolio requirements. Blurbs are factual labels only.
 export const COMPETENCY_CATEGORIES = [
-  {
-    id: 'self-learning',
-    label: 'Self-Learning',
-    blurb: 'Learning new tools, frameworks, and practices independently.',
-  },
-  {
-    id: 'design',
-    label: 'Design',
-    blurb: 'Understanding users and shaping software before and while it is built.',
-  },
   {
     id: 'development',
     label: 'Development',
-    blurb: 'Building working software as part of a team.',
+    blurb: 'Required: Medium-scale Abstraction, Medium-scale Architecture.',
   },
   {
     id: 'verification',
     label: 'Verification',
-    blurb: 'Checking that software does what it should.',
+    blurb: 'Required: Testing Strategies, Testing Infrastructure.',
+  },
+  {
+    id: 'design',
+    label: 'Design',
+    blurb: 'Required: Needfinding, Ideation, Prototyping, Evaluation.',
+  },
+  {
+    id: 'engineering',
+    label: 'Engineering',
+    blurb: 'Required: Infrastructure, Self-Learning, Process, Collaboration.',
   },
   {
     id: 'advanced',
-    label: 'Advanced',
-    blurb: 'Going deeper in an area beyond the core expectations.',
+    label: 'Advanced (provisional)',
+    blurb: 'Selections from the Sprint 2 slides, pending instructor confirmation.',
   },
   {
     id: 'quality',
     label: 'Quality',
-    blurb: "An overall, honest evaluation of the project codebase's quality.",
+    blurb: 'Advanced competency (Engineering) in the official requirements.',
   },
 ] as const;
 
@@ -75,15 +76,13 @@ export function getCategory(id: string): Category | undefined {
   return COMPETENCY_CATEGORIES.find((cat) => cat.id === id);
 }
 
-/** Sections rendered on every competency detail page, in this order. */
-export const COMPETENCY_SECTIONS = [
-  'Overview',
-  'Process',
-  'My Contributions',
-  'Evidence',
-  'Reflection',
-  'Lessons Learned',
-] as const;
+/**
+ * Sections rendered on every standard competency page, in this order. They follow the
+ * official sample structure: location, contribution, and mastery. Pages with
+ * `template: custom` in their front matter (e.g. Collaboration, Quality) render their
+ * own sections in file order instead.
+ */
+export const COMPETENCY_SECTIONS = ['Location', 'Contribution', 'Mastery'] as const;
 
 /** Older heading names still accepted in content files (normalized form). */
 const SECTION_ALIASES: Record<string, string> = {
@@ -100,7 +99,6 @@ export interface Competency {
   slug: string;
   title: string;
   category: CategoryId;
-  summary: string;
   status: string;
   order: number;
   sections: Section[];
@@ -118,6 +116,18 @@ export const competencies: Competency[] = Object.entries(competencyFiles)
     }
 
     const { data, body } = parseFrontMatter(raw);
+    if (data.template === 'custom') {
+      return [
+        {
+          slug,
+          title: data.title ?? slug,
+          category: category.id,
+          status: data.status ?? 'TODO',
+          order: Number(data.order ?? 99),
+          sections: splitSections(body).sections,
+        },
+      ];
+    }
     const found = new Map<string, Section>();
     for (const s of splitSections(body).sections) {
       const key = normalizeHeading(s.heading);
@@ -135,7 +145,6 @@ export const competencies: Competency[] = Object.entries(competencyFiles)
         slug,
         title: data.title ?? slug,
         category: category.id,
-        summary: data.summary ?? '',
         status: data.status ?? 'TODO',
         order: Number(data.order ?? 99),
         // Always render the full template (a missing section shows as TODO),
@@ -171,7 +180,22 @@ export interface DaybookEntry {
   title: string;
   date: string;
   tags: string[];
+  /** Where the entry comes from (notebook transcription, placeholder, ...). Shown under the title. */
+  source: string;
+  /**
+   * Notebook photos, relative to public/images/ (front matter `images:`, comma-separated), e.g. daybook/2026-09-28.jpg.
+   * Each photo also has a smaller display copy with "-sm" before the extension (daybook/2026-09-28-sm.jpg).
+   */
+  images: string[];
+  /** Related project records (front matter `records:`), shown as one line under the source. */
+  records: string;
   body: string;
+}
+
+/** URL of a daybook photo under public/images/, resolved against the Vite base path. `small` picks the "-sm" display copy. */
+export function daybookImageUrl(path: string, small = false): string {
+  const file = small ? path.replace(/(\.[a-z]+)$/i, '-sm$1') : path;
+  return `${import.meta.env.BASE_URL}images/${file}`;
 }
 
 export const daybook: DaybookEntry[] = published(daybookFiles)
@@ -182,6 +206,9 @@ export const daybook: DaybookEntry[] = published(daybookFiles)
       title: data.title ?? slug,
       date: data.date ?? '',
       tags: listValue(data.tags),
+      source: data.source ?? '',
+      images: listValue(data.images),
+      records: data.records ?? '',
       body,
     };
   })

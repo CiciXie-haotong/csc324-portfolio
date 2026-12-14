@@ -1,176 +1,113 @@
 ---
-title: Quality Competency — Overall Evaluation of the GrinnSkill Codebase
-summary: An honest evaluation of GrinnSkill's code cleanliness, documentation, tools, and process, with measured numbers, my own part in it, and the fixes planned before the end of the semester.
-status: Partial Evidence
-order: 70
+title: Quality
+status: Pending instructor confirmation
+order: 10
+template: custom
 ---
 
-## Overview
+## Requirement
 
-The official requirement (Sprint 2 planning slides, required for an A) is:
+> Quality: Imagine that you were up for promotion and your case rests on the quality of your project’s codebase. Provide an overall evaluation its quality.
 
-> *Imagine that you were up for promotion and your case rests on the quality of your project's codebase. Provide an overall evaluation of its quality.*
+Sprint 2 planning slides (supplementary):
 
-It does not require perfection. It looks at four areas:
+> Imagine that you were up for promotion and your case rests on the quality of your project’s codebase. Provide an overall evaluation of its quality. Required for an A in the course! Doesn’t require perfection but you should add work items and/or change practices to ensure your project is of sufficient quality at the end of the semester: Code cleanliness: code is well-formed, well-organized, and stylistically coherent Documentation: code is well-documented (i.e., function-level docstrings are present everywhere) and external documentation ( README.md , etc.) is present and useful Tools: appropriate tools are invoked automatically during PRs that ensure quality Process: issue tracker, PRs, and code reviews are all being used consistently
 
-- **code cleanliness**: well-formed, well-organized, stylistically coherent;
-- **documentation**: function-level docstrings everywhere, plus useful external docs like the README;
-- **tools**: appropriate tools invoked **automatically during PRs**;
-- **process**: the issue tracker, PRs, and code reviews used **consistently**.
+## Excellence
 
-I evaluated the GrinnSkill `main` branch (commit `24be6b6`) on **November 30, 2026**. Below, "team" means the whole codebase. "My part" means my own contributions to its quality.
+> In what ways does your codebase exemplify engineering excellence? Be exhaustive as possible in your analysis.
 
-### Summary
+### Evaluation Scope
 
-| Area | Team rating | Why |
-| --- | --- | --- |
-| Code cleanliness | **Strong** | Consistent structure, small files, almost no leftover debug code |
-| Documentation | **Mixed** | Excellent README and project docs, but many methods have no docstring |
-| Tools | **Weak at PR time** | Many tests and a strict linter, but nothing runs automatically on pull requests |
-| Process | **Weak** | Issues and PRs are used, but real code review is rare |
+This evaluation is for the whole team's GrinnSkill codebase, not only my own code. I use the repository grinnell-csc324-fall-2026/skill-trade, the reference commit 24be6b6 (full hash 24be6b640b021360d98ed3fac1a29e7df1123abf) as the main snapshot on November 30, 2026, and I add the December 13, 2026 verification and the later improvement PR #136 (merged December 7) as separate parts, so the different dates and data sources are not mixed.
 
-**Status: Partial Evidence.** The codebase evaluation on this page is complete. The engineering improvements it identifies are still remaining work, especially in Tools and Process. They are listed under "Planned improvements" below.
+### Code Cleanliness
 
-## Process
+The backend is organized by feature package, for example auth, exchange, profile, image, report and admin, and inside these feature modules the team organizes components like the controller, the service, the repository and the exception handler based on the specific need. This organization provides clear separation of concerns, good modularity, easier maintainability and easier testability, because when I want to change one feature I can find the related code in one package.
 
-I collected the numbers with scripts and the GitHub API, not by estimating.
+On the coding convention side, the December 13 count at 24be6b6 shows 0 TODO/FIXME in the production code, 0 console.log, 0 printStackTrace, the largest source file is 484 lines, 108 Oxlint rules are configured, and the Oxlint findings are 0; these are positive signs, but I do not say they prove there is no technical debt.
 
-- **Cleanliness.** I checked the package structure, file sizes, and counts of `TODO`/`FIXME` comments, `console.log`, `printStackTrace`, and commented-out code.
-- **Documentation.** A small script counted public Java classes and methods that have a `/** ... */` Javadoc comment, and exported frontend functions and components that have a JSDoc comment.
-- **Tools.** I checked which workflows exist, whether `main` is protected, and whether recent PRs had any check runs.
-- **Process.** I counted every issue and pull request (65 issues, 70 PRs), the reviews, who merged each PR, and how many PRs mention an issue.
-- **Tests.** I re-ran the backend and frontend tests with coverage (see [Testing strategies](#/competencies/verification/testing-strategies)).
+For the automated linting and build hooks, I strengthened the existing Oxlint in PR #129 from 104 rules (1 error and 103 warnings) to 108 rules (107 errors and 1 warning). A warning does not fail the lint, but an error does, so the automation can make the lint command or the related local check fail when the code has lint violations. The new rules include eqeqeq, prefer-const, no-var and a stricter console usage check, and I added the npm run check command and an optional pre-commit hook that checks the staged whitespace, the merge conflict markers and the frontend lint, and gives a clear error when the lint dependency is missing. The verification result is 22 out of 22 hook demo assertions passed, the deliberately invalid code was rejected, the valid commit was allowed, and the historical combined check passed the lint, the 498 tests and the build. Oskar built the original linter, and I set the stricter requirement, chose the approach, reviewed the implementation that Claude Code helped to write, and verified the result.
 
-## My Contributions
+For maintainability, PR #123's ExchangeAccess moved the permission checks that were scattered in different services into one shared class, and this reduces code duplication, centralizes the permission checks and makes the authorization behavior more consistent and future maintenance easier, and the change is supported by 23 unit tests and 5 API tests. In PR #128 the static analysis found the unused ChatService.exchangeRepository field after the earlier refactor, and I reviewed the removal of the unnecessary field and assignment while keeping the constructor parameter that is still passed to ExchangeAccess, so the object state and the misleading dependency become smaller and maintainability becomes better; this is a maintainability issue, not a functional bug.
 
-### 1. Code cleanliness — Strong
+### Documentation
 
-**Team:**
+The project has rich external documentation, including the README.md for the project introduction and the running environment, the CONTRIBUTING.md for the contribution process and the test commands, the PR template for the change record and the verification method, the docs/code-quality-process.md for the quality audit and the improvement suggestions, the docs/static-analysis.md for the SpotBugs configuration and the limitations, the docs/lint-and-hooks.md for the lint rules and the verification, the docs/account-deletion.md for the deletion behavior and the design decisions, the docs/exchange-permissions.md for the permission abstraction, the docs/security-audit.md for the security problems, the sprint plans and the retrospectives for the team process, and the deployment documentation for the server configuration.
 
-- The backend has 12 feature packages, and each one follows the same layout: controller, service, repository, exception handler, `dto/`.
-- The frontend is split into `api/` (one fetch wrapper), `hooks/`, `pages/`, and `components/<feature>/`.
-- No production file is longer than 500 lines. The largest are the tutorial steps (483 lines), the tutorial runner (427), and the image service (324).
-- Production code has **0** `TODO`/`FIXME` comments, **0** `console.log`, **0** `printStackTrace`, and no commented-out code.
-- Oxlint finds **0** problems with the strict rules.
+My own documentation contributions are the exchange permission design in PR #123, the CONTRIBUTING, the PR template and the quality process audit in PR #124, the account deletion design and decisions in PR #126, the static analysis methodology and evidence in PR #128 and PR #131, and the lint and hook configuration and verification in PR #129. These documents do not only explain how to run the code, they also explain why we chose an implementation and what the known limits are, so they support reproducibility, knowledge sharing, traceability and transparency, because a new developer can re-run the test and the quality check and can understand the original design decision. Danny and Oskar also wrote many documents for the deployment, the security, the matching, the testing and the user study, so I do not claim all documentation as my own.
 
-**Technical debt:**
+### Tools
 
-- unused mock data files in `frontend/src/data/`;
-- 10 very similar exception handlers;
-- a shared `ErrorResponse` class that lives in the `auth` package but is used by 12 files;
-- a misspelled folder name (`backend/scrips/`);
-- one test file with 1,530 lines.
+The backend tests use Maven, JUnit, Spring Boot Test and H2 in-memory database, and the frontend tests use npm, Vitest and React Testing, so the project has a well-built automated testing infrastructure. On December 13, Claude Code ran the tests at 24be6b6 in a scratch copy: the backend result is 727 out of 727 passed with 0 failures, errors or skipped tests, exit code 0 and build success, and the frontend result is 505 out of 506 passed in 56 files with 1 failed test, the failed file is CurrentProfileProvider.test.jsx, the targeted file recheck gives 8 out of 8 passed and the PR #136 CI on the identical source passed. The difference between the old 719 count and the current 727 test entries is likely related to how the Surefire summary counts nested test classes, because in this run the per-file summary counts were 719 while the actual testcase entries were 727, and I do not say the frontend failure is definitely flaky, because the root cause is not confirmed and it may be related to the timing and the machine load.
 
-**My part:**
+The test depth is more important than the test number. PR #118 tests authentication concurrency, login-code locking and failed attempts for security and concurrency; PR #123 tests participant access, authorization and exchange status for consistent access control; PR #126 tests account deletion, foreign key constraints, transaction rollback and race conditions for data integrity; PR #127 tests rating eligibility and post-average regression for functional correctness, for example the regression test distinguishes the wrong 3.5 average from the correct 5.0 average and checks that only the ratings received by the post owner are counted.
 
-- I removed duplicated permission code with `ExchangeAccess` (PR [#123](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/123)).
-- I made the lint rules strict (PR [#129](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/129)).
-- I removed a dead field that SpotBugs found (PR [#128](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/128)).
+For coverage, the November 30 record shows backend line coverage 87.2%, backend branch coverage 77.2%, frontend line coverage 88.3% and frontend branch coverage 77.5%, and the December 4 GitHub CI record shows frontend line coverage 87.86% and frontend branch coverage 77.53%, and I use the CI record as the main evidence and the November 30 record as a historical supplement. I did not measure the coverage again on December 13, and coverage only shows how much code the tests execute, it does not prove correctness or edge cases.
 
-### 2. Documentation — Mixed
+For static analysis, PR #128 and PR #131 use SpotBugs to analyze the compiled Java bytecode and to identify potential defects and maintainability issues. The baseline has 43 findings, the post-fix has 42 findings because one unused field was removed, the post-#71 has 39 findings because three findings disappeared after the account deletion refactor, and the December 13 recheck at 24be6b6 has 41 findings because of two genuinely new and unclassified findings in the admin code, plus three re-identified findings from constructor signature changes without affecting the total. The engineering value is that the tool identifies potential problems, we separate confirmed issues, false positives and intentional design, we use instanceHash to compare the analysis results, we save the sanitized evidence and the verification record, and we also understand the scope and the limits of static analysis.
 
-| Measure | Result |
-| --- | ---: |
-| Public Java classes with Javadoc | **79%** (131/165) |
-| Public Java methods with Javadoc | **37%** (93/252); 51% without constructors and overrides |
-| Controller endpoints with Javadoc | **20%** (12/60) |
-| Frontend exports with a JSDoc comment directly above | **56%** (127/226) |
-| Frontend files with a header comment that covers their exports | 99% (224/226) |
+For continuous integration, on the November 30 snapshot Danny's Jenkins runs the tests after the code enters main, and the lint, SpotBugs and the combined check can be run by the developer, but there is no unified PR-time quality check. Oskar opened PR #136 on December 4 and it was merged by Danny on December 7, which uses GitHub Actions to run the tests and coverage on pull requests and pushes, so a backend test failure makes the CI job fail. The remaining limitation is that there are no required status checks and no branch protection, so a CI failure does not always stop a merge. Danny is primarily responsible for Jenkins, Oskar implemented PR #136, and I added the quality process audit in PR #124 and the quality tools in PR #129 and PR #128/#131, so I do not describe Oskar's CI implementation as my own work.
 
-So "function-level docstrings everywhere" is **not met yet**, especially for controller endpoints and the `report/` package.
+### Process
 
-External documentation is strong:
+The team used sprint planning, retrospectives, GitHub issues, the project board, issue assignees, priority fields, pull requests and in-person meetings and Teams communication, so the work has a certain traceability and the team can record tasks, assign work, discuss design and manage code changes. The December 13 GitHub statistics show 73 total issues, 71 total pull requests, 68 merged PRs and 42 assigned issues, so the team really used issue tracking and PR-based development.
 
-- The README has all seven sections required for the MVP: About, Install, Usage, Future Work, Acknowledgements, Generative AI statement, Contributors.
-- There are also useful documents: `CONTRIBUTING.md`, a deployment guide, exchange permissions, security audit, static analysis, lint and hooks, account deletion, and the formal evaluation.
+In PR #124 I did the code quality process audit, where I investigated the existing quality tools, identified missing automated checks and missing review enforcement, recorded the existing process and improvement suggestions, updated the CONTRIBUTING and the PR template, and proposed CI, branch protection and style tools. The value of this work is that I did not only focus on my own feature but also reviewed the team's engineering practice and planned the improvement, but I do not claim all suggestions were later implemented, because only some of them were.
 
-**My part:**
+For collaboration, Issue #68 is an example of bug reporting and coordination, PR #115 is an example of feature integration and deployment communication, PR #107 and PR #109 are an example of review and feedback, and PR #126 is an example of cross-component design discussion, and these examples show the team really had the back-and-forth communication, not only code commits.
 
-- By the same count, the files I mostly wrote have higher rates than the team average: 83% of classes, 46% of methods, and 66% of frontend exports.
-- I wrote many of the project documents: `CONTRIBUTING.md`, `code-quality-process.md`, `exchange-permissions.md`, `account-deletion.md`, `rating-integration-review.md`, `static-analysis.md`, `lint-and-hooks.md`, the formal evaluation, and the sprint documents.
-- Oskar rewrote and maintained the README. Danny wrote the deployment guide and the security audit.
+For the optional user-facing quality, the formal evaluation with 3 participants and the task-based user study gives a mean SUS score of 97.5 out of 100, but the sample is only 3, the sampling is convenience sampling, and the task completion is partly self-reported, so I do not say it represents all users.
 
-### 3. Tools — Weak at PR time
+### AI Usage and Contribution Attribution
 
-**What exists:**
+I set the requirements, chose the technical approach, joined the development, reviewed the implementation, verified the result and did the quality audit, and Claude Code helped with code implementation, tests, configuration, technical documentation, static analysis and evidence preparation. The December 13 extra verification and measurement were executed by Claude Code, so I do not claim the 727 tests, the documentation counting and the SpotBugs recheck as my own manual work. Danny is primarily responsible for the backend architecture, the Jenkins and the deployment, and Oskar is primarily responsible for the frontend, the original Oxlint configuration and the PR #136 CI, but I also contributed to the backend architecture design and the frontend development, so I do not say these areas belong completely to one person. I also separate my original development work during the semester from the extra verification that was done only for this portfolio.
 
-- 719 backend tests (87.2% line coverage) and 506 frontend tests;
-- Playwright end-to-end tests (Oskar);
-- strict Oxlint and `npm run check`;
-- an optional pre-commit hook;
-- opt-in SpotBugs;
-- Jenkins, which runs the tests after merges (Danny).
+## Shortcomings
 
-**What is missing:**
+> In what ways does it fall short? How would you addressed these issues if given more time?
 
-- There are **no GitHub Actions workflows**.
-- `main` is **not protected**.
-- Recent PRs (#126 to #135) had **0 check runs**.
-- **No tool runs automatically on a pull request.**
+### Code Cleanliness
 
-The requirement asks for exactly that, so this is the biggest gap.
+The linting only covers the frontend, and the backend has no equal style linter, because SpotBugs analyzes the backend but it is not a tool for formatting, naming conventions and all style rules, so if I have more time I would add Java Checkstyle and put backend style checks into the automation. The project also has no unified formatter, so different members may use different formatting styles, and I would add Prettier for the frontend and Spotless or the Java formatter for the backend, but first we should agree on the team style and then check the format in the CI. The optional pre-commit hook also has a clear limit: it must be installed by the developer, it can be skipped with --no-verify, it checks the whole working tree so partial staging can cause a wrong result, and I do not know the real team adoption. A local hook gives fast feedback, but it cannot replace a team-wide quality gate, so I would use a reliable staged-file check and put the key checks into the CI.
 
-**My part:** the lint, check, and hook work (#129), SpotBugs (#128, #131), and the PR template with its testing checklist (#124). See [Code cleanliness](#/competencies/advanced/code-cleanliness) and [Verification](#/competencies/advanced/verification-static-analysis).
+### Documentation
 
-### 4. Process — Weak
+The December 13 approximate count at 24be6b6 shows that public Java types have 127 of 164 documented (77.4%), public Java methods have 93 of 177 documented (52.5%), controller endpoints have 13 of 49 documented (26.5%), and frontend exports have 165 of 288 documented (57.3%), so the external documentation is rich but function-level documentation is not complete and it does not reach the "docstrings everywhere" level. Controller endpoints are the weakest part, with only about 27% having a doc comment. These are approximate measurements, the categories may overlap, so I do not add the denominators together to make a single overall number. If I have more time I would add Javadoc for public Java methods with parameters, return values and exceptions, record API contracts, permission requirements and error responses for controller endpoints, add JSDoc for public frontend exports, update documentation when code changes, and move the Jenkins configuration into version control. To verify the improvement I would re-use the same documentation counting method and do a human review, because a larger comment count does not always mean better documentation; comments should explain non-obvious design decisions, behaviors and limits.
 
-| Measure | Result |
-| --- | ---: |
-| Issues closed | 88% of 65 |
-| Issues with an assignee | 65% |
-| Issues with a priority or severity label | **0%** (no labels were used) |
-| PRs merged | 94% of 70 |
-| Merged PRs reviewed by someone other than the author before merging | **17%** (11 of 66) |
-| PRs merged by their own author | 41% |
-| PRs that mention an issue | 21% before Sprint 2, **58%** after |
-| Commits on `main` that did not come through a PR | 22 of 86 |
+### Tools
 
-The team started using issues and PR links much more in Sprint 2. But real code review is rare, and the team review rate is only 17%. **My own record is worse:** only 1 of my 32 merged PRs was reviewed by a teammate before merging. I gave most of the team's reviews (9 of the 11 pre-merge reviews), but some of my approvals came after the merge. Details are on [Process and Collaboration](#/competencies/development/process-and-collaboration).
+The quality tools are not fully enforced: the project has tests, lint, SpotBugs and other quality tools, but they are not all run together at pull request time, so I would add npm run check and a properly configured ./mvnw spotbugs:check to GitHub Actions, but I would not let all existing SpotBugs findings block the merge before the classification, real fixes and a reviewed exclusion policy are done. I would also configure required status checks and branch protection, so quality checks really become a merge condition.
 
-## Evidence
+The backend tests use H2 in-memory database, but the real project uses MySQL. H2 tests are fast and isolated, but they cannot fully verify MySQL-specific behavior, including the MySQL dialect, the exact MySQL transaction isolation behavior, the locking and concurrency differences, and the MySQL-specific migrations, and the MySQL-specific SQL path in RatingIndexMigration.java lines 20–46 is not executed by the H2 tests. If I have more time I would use MySQL Testcontainers or another isolated MySQL test environment to add integration tests for migration, transaction isolation, foreign keys and concurrency, and I would never use the production database for these tests.
 
-| What | Link |
-| --- | --- |
-| Code quality process review and gap list (G1–G7) | [PR #124](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/124) (`docs/code-quality-process.md`) |
-| Lint, check, and hook | [PR #129](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/129) |
-| Static analysis | [PR #128](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/128), [PR #131](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/131) |
-| Permission refactor | [PR #123](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/123) |
-| Test and coverage numbers | [Testing strategies](#/competencies/verification/testing-strategies) |
+For frontend test stability, the full suite gave 505 out of 506 passed, the failed file is CurrentProfileProvider.test.jsx and the failure is a 1-second wait timeout, the targeted recheck gives 8 out of 8 passed and the CI on the identical source passed, so this test may be sensitive to timing and machine load, but I cannot confirm the root cause. I would check asynchronous state updates, use more deterministic test synchronization, reduce dependence on unstable timing assumptions, and check test stability under different machine loads, but I do not think raising the timeout alone solves the problem and I do not say the failure has nothing to do with a product bug.
 
-The documentation and process numbers come from scripts I ran on November 30 against the repository and the GitHub API. "Files I mostly wrote" is based on git blame, so those numbers are estimates.
+For static analysis, the two new findings in the admin code are not classified yet, SpotBugs is not in the CI, there is no FindSecBugs for security rules, static analysis does not check business logic, and the analysis is a point-in-time check, so I would review the two new findings, add PR-time static analysis, consider FindSecBugs, keep business logic tests and run the analysis again after every backend change, because the 41 findings are not all confirmed bugs. As optional technical debt, the production build shows a chunk warning of about 561 kB, Issue #81 is still open, and the Jenkins configuration is not in the repository, so I would analyze the bundle and consider code splitting, turn unfinished quality work into clear tasks, and manage the pipeline in version control.
 
-> 🔒 Links to `grinnell-csc324-fall-2026/skill-trade` point to a **private course repository**. They need access to the course GitHub organization.
+### Process
 
-### Planned improvements
+The most important process shortfall is that the team used pull requests a lot but did not consistently do formal code review. Team PRs receiving a formal review are 11 of 68 (16.2%), my own PRs receiving a formal review are 1 of 33 (3.0%), issues without an assignee are 31 of 73 (42.5%), inline review comments are 0 and self-merges in the audited 11 PRs are 7 of 11, as of December 13, 2026. These numbers do not mean the team had no communication, because we had in-person discussions, Teams communication and other feedback, but traceable and consistent formal review is missing.
 
-These are improvements I plan to propose to the team. They are not official course requirements.
+There is also no branch protection with required status checks or a required non-author approval, so a developer can self-merge and can merge code without a formal review. PR #124 proposed many process improvements, but they were not all implemented: PR-time automated tests were partially implemented later by PR #136, mandatory review was not implemented, branch protection was not implemented, formatter and style tools were not fully implemented, and the version-controlled Jenkins pipeline was not implemented.
 
-| When | Work item | Area |
-| --- | --- | --- |
-| Before Dec 4 | Add a GitHub Actions workflow that runs `npm run check` and the backend tests on every pull request (team PR, reviewed) | Tools |
-| Before Dec 4 | Every new PR gets a real teammate review before merging, starting with #135 | Process |
-| Before Dec 11 | Branch protection on `main`: required check + 1 approval (team decision) | Tools, Process |
-| Before Dec 11 | Priority labels on open issues, and "Closes #N" in every PR | Process |
-| Before Dec 11 | Javadoc for controller and service methods and the `report/` package; re-run the count | Documentation |
-| Finals week | Remove unused mock files; add JaCoCo to the build; update this page with the new numbers | Cleanliness, Tools |
+If I have more time I would require at least one non-author reviewer and compare the review rate in later sprints, use branch protection with required approvals and appropriate bypass restrictions to stop merges without review, assign owners in sprint planning and check issue assignment, use required status checks and confirm a failed check blocks the merge, create quality improvement issues and track their completion, and build a Definition of Done to check whether a PR meets the completion condition, and I would connect these improvements to PR #124, because I already identified the problems and proposed the suggestions there, and with more time I would turn them into a team process that is really executed.
 
-### Daybook entries
+## Displayed evidence
 
-- [Oct 28: the Quality competency and the other competencies in Sprint 2 planning](#/daybook#entry-2026-10-28-sprint-2-planning)
-- [Nov 23: the permission refactor and the review process](#/daybook#entry-2026-11-23-exchange-access-review-process)
-- [Nov 29: static analysis and linting](#/daybook#entry-2026-11-29-static-analysis-and-linting)
-- [Nov 30: measuring quality for this evaluation](#/daybook#entry-2026-11-30-evidence-audit)
+<div class="evidence-gallery">
+<figure class="evidence-figure"><a href="images/daybook/2026-12-13.jpg" target="_blank" rel="noopener"><img src="images/daybook/2026-12-13-sm.jpg" alt="Handwritten notebook page, December 13, 2026" width="960"></a><figcaption>Handwritten notebook page, December 13, 2026 · <a href="#/daybook#entry-2026-12-13">Daybook entry</a> · <a href="images/daybook/2026-12-13.jpg" target="_blank" rel="noopener">Full size</a></figcaption></figure>
+</div>
 
-## Reflection
+## Evidence references
 
-The GrinnSkill codebase demonstrates several strengths, including structured backend services, reusable permission logic, extensive testing, and project documentation. The coverage measurements and static analysis results provide concrete evidence for evaluating its quality. However, some quality practices still depend on developers remembering to run checks and request reviews. Improving automated checks, documentation consistency, and peer review would make the development process more reliable. This evaluation helped me identify both the strengths of our current codebase and the areas that need further improvement.
-
-## Lessons Learned
-
-- Measuring quality (coverage, doc rate, review rate) is more convincing than describing it, and it shows where to improve.
-- Good code structure is not enough. Quality also depends on the process around the code.
-- Set up PR checks and review rules at the start of a project, when they are cheapest to add.
-
-## AI Use
-
-While working on GrinnSkill, I used Claude (through Claude Code) as a programming assistant. 31 of my 51 GrinnSkill commits include a `Co-Authored-By: Claude` line. I also used Claude Code to collect evidence from my GitHub records and draft this page, and I reviewed and modified it. Claude Code also ran the measurement scripts for this evaluation.
+- Repository: [`grinnell-csc324-fall-2026/skill-trade`](https://github.com/grinnell-csc324-fall-2026/skill-trade) (private course repository; GitHub links need course-organization access). Primary snapshot: commit `24be6b6` (`main`, November 30, 2026); file links are pinned to it unless noted. The PR #136 workflow is linked at its own commit `ca217fb`. Code is linked, not excerpted; raw test output is kept private.
+- Code cleanliness: [`frontend/.oxlintrc.json`, lines 1–15](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/frontend/.oxlintrc.json#L1-L15); [`frontend/package.json`, lines 8–13](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/frontend/package.json#L8-L13) (`lint`, `test`, `check`); [`.githooks/pre-commit`](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/.githooks/pre-commit); [`backend/src/main/java/com/grinnskill/grinnskills/exchange/ExchangeAccess.java`](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/exchange/ExchangeAccess.java); [PR #129](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/129), [PR #123](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/123), [PR #128](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/128)
+- Documentation: [`README.md`](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/README.md); [`CONTRIBUTING.md`](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/CONTRIBUTING.md); [`.github/pull_request_template.md`, lines 1–41](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/.github/pull_request_template.md#L1-L41); [`docs/code-quality-process.md`](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/code-quality-process.md); [`docs/static-analysis.md`](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis.md); [`docs/lint-and-hooks.md`](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/lint-and-hooks.md); [`docs/account-deletion.md`](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/account-deletion.md); [`docs/exchange-permissions.md`](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/exchange-permissions.md); [`docs/security-audit.md`](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/security-audit.md); [`backend/scrips/DEPLOYMENT.md`](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/scrips/DEPLOYMENT.md); [`docs/sprints/sprint-2-plan.md`](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/sprints/sprint-2-plan.md)
+- Tests and CI at the snapshot: [`CONTRIBUTING.md`, lines 36–40](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/CONTRIBUTING.md#L36-L40) (nothing runs on pull requests); [`backend/scrips/DEPLOYMENT.md`, lines 5–14](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/scrips/DEPLOYMENT.md#L5-L14) (Jenkins runs the tests after a change reaches `main`); [`docs/code-quality-process.md`, lines 60–77](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/code-quality-process.md#L60-L77) (what runs automatically)
+- Later CI ([PR #136](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/136), Oskar; merged December 7, 2026): [`.github/workflows/tests.yml`, lines 10–13](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/ca217fb/.github/workflows/tests.yml#L10-L13) (pull requests and pushes to `main`); [`.github/workflows/tests.yml`, lines 26–31](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/ca217fb/.github/workflows/tests.yml#L26-L31) (frontend tests with coverage); [`.github/workflows/tests.yml`, lines 53–65](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/ca217fb/.github/workflows/tests.yml#L53-L65) (backend tests with coverage; the job fails if any test failed)
+- Test depth: [PR #118](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/118), [PR #123](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/123), [PR #126](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/126), [PR #127](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/127). Frontend test that failed once under load: [`frontend/src/profile/CurrentProfileProvider.test.jsx`, lines 70–81](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/frontend/src/profile/CurrentProfileProvider.test.jsx#L70-L81). MySQL-only path: [`backend/src/main/java/com/grinnskill/grinnskills/exchange/RatingIndexMigration.java`, lines 20–46](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/exchange/RatingIndexMigration.java#L20-L46)
+- Static analysis: [PR #128](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/128), [PR #131](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/131); [`docs/static-analysis.md`, lines 29–89](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis.md#L29-L89) (results); [`docs/static-analysis.md`, lines 199–218](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis.md#L199-L218) (limits)
+- Process: [PR #124](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/124); [`docs/code-quality-process.md`, lines 93–104](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/code-quality-process.md#L93-L104) (gaps G1–G8); [`docs/code-quality-process.md`, lines 119–142](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/code-quality-process.md#L119-L142) (proposed improvements, not adopted at the time); collaboration examples [Issue #68](https://github.com/grinnell-csc324-fall-2026/skill-trade/issues/68), [PR #115](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/115), [PR #107](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/107), [PR #109](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/109), [PR #126](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/126); open [Issue #81](https://github.com/grinnell-csc324-fall-2026/skill-trade/issues/81)
+- Test runs (December 13, 2026, by Claude Code, isolated copy of `24be6b6`, offline, H2): backend `./mvnw -o -B clean test` 727 tests, 0 failures, 0 errors, 0 skipped (Surefire per-file summaries total 719); frontend `vitest run` 56 files, 506 tests, 505 passed, 1 failed (`CurrentProfileProvider.test.jsx`; that file alone re-run: 8/8 passed). Coverage was not re-measured.
+- Related competency pages: [Medium-scale Abstraction](#/competencies/development/medium-scale-abstraction), [Testing Strategies](#/competencies/verification/testing-strategies), [Testing Infrastructure](#/competencies/verification/testing-infrastructure), [Process](#/competencies/engineering/process), [Collaboration](#/competencies/engineering/collaboration), [Code Cleanliness](#/competencies/advanced/code-cleanliness), [Verification through Static Analysis](#/competencies/advanced/verification-static-analysis), [Formal Evaluation](#/competencies/advanced/formal-evaluation)

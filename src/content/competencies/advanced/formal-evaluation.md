@@ -1,138 +1,153 @@
 ---
-title: Formal evaluation (Advanced)
-summary: A planned, task-based usability study of the MVP with three participants and an anonymized findings matrix. It is a small first study, and a second round is still needed.
-status: Partial Evidence
-order: 60
+title: Formal Evaluation (provisional)
+status: Pending instructor confirmation
+order: 30
 ---
 
-## Overview
+## Location
 
-The official requirement (Sprint 2 planning slides) is:
+Study information:
 
-> *Formal evaluation: run a rigorous, planned user study to evaluate your project.*
+Project: GrinnSkill
 
-On **November 16, 2026** I ran a task-based usability study of the GrinnSkill MVP with **3 participants** (P1–P3). Each person did the same 4 tasks and rated each task's difficulty. Afterwards I wrote an anonymized study package with:
+Study: Formal User Evaluation
 
-- a protocol;
-- one file per session;
-- a ratings CSV;
-- a findings matrix that connects each finding to what happened in the code;
-- a limitations section;
-- a follow-up plan.
+Date: December 12, 2026
 
-I am bringing this competency to Professor Osera **to vet**. The study is real and carefully documented, but it is small and has weaknesses I explain below. In my Sprint 2 plan I originally listed *Security* as my advanced competency, so this is a change from that plan.
+Location: Burling Library, Grinnell College
 
-**Status: Partial Evidence.** I personally conducted the three sessions, and the study write-up is complete. The limitations below are why I am asking Professor Osera to vet it. A heuristic evaluation and a follow-up study are planned improvements.
+Participants: 3 Grinnell students
 
-## Process
+Format: individual, in-person usability testing
 
-### Research question
+Duration: about 20–30 minutes for each participant
 
-How easy is it for a Grinnell student to do the four core GrinnSkill tasks for the first time, and where do they get stuck?
+System: the live deployed GrinnSkill website
 
-### Study design
+Since Dec 14, the anonymized 18-page questionnaire PDF is published on this page, with an embedded viewer, Open Full PDF and Download PDF links. But the task results and summary CSVs, the SUS response and score CSVs, the findings matrix, the statistics script, and the study procedure, limitation and notification-check documents still stay in a local evidence folder and are not published.
 
-| Part | What I did |
-| --- | --- |
-| Participants | 3 Grinnell students (P1–P3). No names or demographic details are recorded. |
-| Tasks | The same 4 tasks for everyone: (1) find a service, (2) search and filter, (3) send an offer, (4) locate exchanges and chat |
-| Plan source | The tasks and the 1–5 scale come from Oskar's interview guide, committed on **November 13**, three days before my sessions |
-| Measure | Difficulty rating per task, 1 (easiest) to 5 (hardest), plus written observations |
-| Analysis | Mean per task and per participant. A findings matrix with 18 rows: 7 observed findings (F1–F7), 2 collective observations (C1–C2), and 9 suggestions (S1–S9). Each row records the implementation status, PR, author, and timing compared to the study. |
+PDF page mapping:
 
-### Results
+Consent and Background: P1 page 1, P2 page 7, P3 page 13
 
-| Task | P1 | P2 | P3 | Mean |
-| --- | ---: | ---: | ---: | ---: |
-| Find a service | 1 | 2 | 3 | 2.00 |
-| Search and filter | 1 | 2 | 2 | 1.67 |
-| Send an offer | 3 | 2 | 1 | 2.00 |
-| Locate exchanges/chat | 2 | 3 | 2 | **2.33** (hardest) |
-| Participant mean | 1.75 | 2.25 | 2.00 | **2.00** overall |
+Task Evaluation: P1 pages 2–3, P2 pages 8–9, P3 pages 14–15
 
-I checked that all 12 ratings match across the session files, the CSV, and the report.
+System Usability Scale: P1 page 4, P2 page 10, P3 page 16
 
-### Findings
+Overall Feedback: P1 pages 5–6, P2 pages 11–12, P3 pages 17–18
 
-| ID | Finding | What happened after |
-| --- | --- | --- |
-| F1, F2, F4, F6 | Login, filters, post creation, and reading posts were easy (positive) | No change needed |
-| F3 | Cat care was listed under "Digital Services", which was confusing (P1) | Oskar added pet tags under a renamed "Everyday Life & Care" category (PR #122, Nov 23) |
-| F5 | Having to create a post before sending an offer is inconvenient (P1) | Not changed. I added this rule myself in PR #100 before the study, and it is a product decision to revisit. |
-| F7 | Searching "cat" does not find "kitten" (P3) | Not implemented (synonym search) |
-| C1 | A new message showed in the sidebar but not in the open chat until refresh My PR [#113](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/113) fixed stalled chat polling the same day. It matches this symptom, but the records do not show that the study caused it, and it was not re-tested with participants. |
-| S2 | Allow changing a rating | Danny implemented it (PR #120, Nov 23) |
-| S4 | Show the latest message in the chat sidebar I added message previews in PR [#115](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/115) the same day. Oskar had recorded the same suggestion as issue #111 that morning. |
-| S3, S5, S6, S7, S9 | Blocking users, synonyms, a dating category, retracting messages, confirming stars before submitting | Not implemented |
+<div class="pdf-evidence">
+<p class="pdf-evidence__title">Anonymized questionnaire PDF</p>
+<p class="pdf-evidence__meta">Study date: December 12, 2026 · 18 pages · 3 participants (P1 pages 1–6, P2 pages 7–12, P3 pages 13–18) · 8.1 MB</p>
+<p class="pdf-evidence__links"><a href="evidence/formal-evaluation-anonymized.pdf" target="_blank" rel="noopener">Open Full PDF</a> <a href="evidence/formal-evaluation-anonymized.pdf" download="grinnskill-formal-evaluation-anonymized.pdf">Download PDF</a></p>
+<details class="pdf-evidence__viewer">
+<summary>Show the PDF on this page</summary>
+<iframe src="evidence/formal-evaluation-anonymized.pdf" title="GrinnSkill formal evaluation questionnaires (anonymized), 18 pages" loading="lazy"></iframe>
+<p class="pdf-evidence__fallback">If the PDF does not display here (some mobile browsers do not show embedded PDFs), use <a href="evidence/formal-evaluation-anonymized.pdf" target="_blank" rel="noopener">Open Full PDF</a>.</p>
+</details>
+</div>
 
-Two-way ratings (S1) were already written by Danny before the study, so the study did not cause them.
+Study preparation screenshots:
 
-## My Contributions
+posts used for evaluation.png (I prepared the named posts before the study)
 
-- I ran the three sessions and recorded the ratings and observations.
-- I wrote the full study package in PR [#130](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/130): protocol, session files, CSV files, findings matrix, report, limitations, and follow-up plan.
-- On the same day, I merged two changes that match study observations: #113 (chat polling) and #115 (message previews).
+posts published by interviewees.png (the posts the participants published during the study; I took this screenshot after the study)
 
-**Not mine:**
+The public permission from the participants only covers the anonymized questionnaire, not the screenshots, so I keep these two screenshots as private local evidence.
 
-- the interview guide and its tasks (Oskar);
-- Oskar's earlier post-MVP interviews and the changes from them;
-- rating changes (Danny);
-- category changes (Oskar).
+Related repository evidence:
 
-## Evidence
+Repository: grinnell-csc324-fall-2026/skill-trade
 
-| What | Link |
-| --- | --- |
-| Study package (protocol, sessions, ratings, findings matrix, follow-up plan) | [PR #130](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/130), commit [`9dea900`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/9dea900), folder `docs/formal-evaluation/` |
-| Changes I made after the study | [PR #113](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/113), [PR #115](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/115) |
-| Suggestion timestamp | Issue [#111](https://github.com/grinnell-csc324-fall-2026/skill-trade/issues/111) |
+Reference commit: 24be6b6
 
-I do **not** use the "Sprint 2.1 MVP User Study" section in `docs/GrinnSkill Post-MVP User Study.md` as evidence. That section says it contains **fictional** planning notes, and its numbers are different from my real data.
+frontend/src/components/layout/NavBar.jsx, lines 116–128 (the Have/Need toggle)
 
-> 🔒 Links to `grinnell-csc324-fall-2026/skill-trade` point to a **private course repository**. They need access to the course GitHub organization. Only anonymized results are shown on this page.
+frontend/src/components/layout/NavBar.jsx, lines 255–262 (the notification badge)
 
-### Limitations
+frontend/src/notifications/NotificationsProvider.jsx, line 22 (the 30-second polling interval)
 
-1. **Small sample.** Only 3 participants.
-2. **One measure.** Only difficulty ratings. I did not record task success or failure, completion time, or a standard score like SUS.
-3. **Protocol written afterwards.** The tasks were planned in advance (Oskar's guide), but `protocol.md` was written on November 29, and the exact wording I used was not recorded.
-4. **Written up late.** I committed the study 13 days after the sessions, with AI help. My original notes are not in the repository.
-5. **Uneven notes.** P1 has 6 observations, P2 has 3, and P3 has 1.
-6. **No second round.** I have not tested whether the changes made the tasks easier.
-7. **Researcher bias.** I am also a developer of the features being tested.
-8. **Not reviewed.** I merged PR #130 myself, without a teammate review.
-9. This is the **same study** I use for the basic Evaluation competency.
+frontend/src/components/postForm/PostForm.jsx, line 90 (tutorial help)
 
-### Planned improvements
+frontend/src/pages/CreatePostPage.jsx, line 21 (the post creation tutorial event)
 
-1. Find and add my original November 16 notes, if they still exist.
-2. **Heuristic evaluation** (the new course activity), not done yet:
-   - use a heuristic worksheet based on Nielsen's heuristics;
-   - have one potential user use the near-final product for 10–15 minutes and fill in the worksheet;
-   - combine the results with Danny's and Oskar's and turn them into issues.
-3. **Second round (P4+)**, if time allows: run the same 4 tasks and add task success and completion time, so I can compare with the first round.
-4. Ask a teammate to review the study documents.
+PR #61 and PR #62 (the notification features I built)
 
-### Daybook entries
+### Evidence references
 
-- [Sep 18 (notebook): evaluation and assessment playbooks](#/daybook#entry-2026-09-18-evaluation-product-pitches)
-- [Nov 16: my usability sessions](#/daybook#entry-2026-11-16-usability-sessions)
-- [Nov 29: writing up the study (PR #130)](#/daybook#entry-2026-11-29-static-analysis-and-linting)
+- Repository: [`grinnell-csc324-fall-2026/skill-trade`](https://github.com/grinnell-csc324-fall-2026/skill-trade) (private course repository; GitHub links need course-organization access). File links are pinned to commit `24be6b6` (`main`, November 30, 2026). The deployed commit on December 12, 2026 was not recorded, so these links show the reference commit, not a confirmed deployed version.
+- [`frontend/src/components/layout/NavBar.jsx`, lines 116–128](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/frontend/src/components/layout/NavBar.jsx#L116-L128) — Have/Need toggle buttons
+- [`frontend/src/components/layout/NavBar.jsx`, lines 255–262](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/frontend/src/components/layout/NavBar.jsx#L255-L262) — notification badge on the exchanges (chat) icon
+- [`frontend/src/notifications/NotificationsProvider.jsx`, line 22](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/frontend/src/notifications/NotificationsProvider.jsx#L22) — `NOTIFICATION_POLL_MS = 30_000`
+- [`frontend/src/components/postForm/PostForm.jsx`, line 90](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/frontend/src/components/postForm/PostForm.jsx#L90) — `<TutorialHelp chunk="CREATE_POST" />`
+- [`frontend/src/pages/CreatePostPage.jsx`, line 21](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/frontend/src/pages/CreatePostPage.jsx#L21) — `emitTutorialEvent('post-created')`
+- [PR #61](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/61) “Add notification counts and per-user chat read tracking” — CiciXie-haotong (me), merged 2026-10-16
+- [PR #62](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/62) “Show notification badges for offers, end requests, and unread chats” — CiciXie-haotong (me), merged 2026-10-16
+- [Anonymized questionnaire PDF](evidence/formal-evaluation-anonymized.pdf) (public; 18 pages; P1 pages 1–6, P2 pages 7–12, P3 pages 13–18). Participant names on pages 1, 7 and 13 and their show-through on pages 2, 8 and 14 are redacted; every page is a single flattened image, with no text layer, annotations, form fields, attachments or author metadata.
+- Other study evidence, **stored locally and not yet public**: task results and summary CSVs, SUS response and score CSVs, the findings matrix, the statistics script, and the procedure, limitations and notification-check documents. Publication is pending instructor confirmation and my final approval; no public links are provided yet.
+- Publication permission: all three participants agreed to public sharing of their anonymized questionnaires (author-confirmed; no separate written record). This permission does not cover the screenshots.
+- Kept private, not to be published: the original handwritten questionnaires (they contain participant names) and both screenshots (they contain usernames, avatars and a personal photo).
+- Historical support only, separate study and not combined with these results: [PR #130](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/130) “Add Formal Usability Evaluation and User Study Evidence” (November 16 study), CiciXie-haotong (me), merged 2026-11-30.
+- Generative AI tools: ChatGPT — questionnaire, task and study-post design; first-round analysis (received the original, unredacted questionnaire PDF). Claude Code — transcription, data organization, statistics, findings organization, repository checks, anonymized PDF and privacy check.
 
-My Sep 18 notes say an assessment playbook should include "the research questions, prototypes, experiment steps, question order, possible follow-ups, and prototype boundaries", so that different teams can run the same evaluation and get similar results. My study used the same four tasks and rating scale for every participant, but its written protocol was only completed on Nov 29, after the sessions. This is one of the limitations listed above.
+## Contribution
 
-## Reflection
+My Contribution:
 
-Creating the findings matrix helped distinguish changes that existed before the study from changes made afterward. The study identified difficulties with locating exchanges and chat, as well as problems with categories and search. However, the small sample size and limited measurements restrict the conclusions I can draw. A heuristic evaluation and another round of user testing could provide stronger evidence and help evaluate whether later improvements are effective.
+After the professor said heuristic evaluation does not meet the requirement, I designed a formal user study by myself. I was responsible for the research from the design to the analysis, but I used AI help in the questionnaire design and in the data analysis.
 
-## Lessons Learned
+With AI help I designed the questionnaire: the background survey, six tasks, the rating questions and the open questions.
 
-- Prepare the study protocol and task descriptions before conducting the sessions.
-- Record multiple measures, including task completion, time, and difficulty.
-- Write up each session promptly and preserve anonymized original notes.
-- A follow-up study can help determine whether product changes improved the user experience.
+I prepared the named posts before the study and printed the questionnaire.
 
-## AI Use
+I recruited three friends who had not used the website deeply before.
 
-While working on GrinnSkill, I used Claude (through Claude Code) as a programming assistant. 31 of my 51 GrinnSkill commits include a `Co-Authored-By: Claude` line. I also used Claude Code to collect evidence from my GitHub records and draft this page, and I reviewed and modified it. Claude Code helped me organize and write the study documents in PR #130 (commit `9dea900` includes the co-author line). The ratings and observations come from my sessions, not from AI.
+I did three individual in-person sessions by myself.
+
+I sat next to each participant and watched the real operations. I wrote the observation notes the following day, as retrospective recollections.
+
+I used my own account as the designated exchange partner, so I accepted the offer, chatted and cooperated with the participant to finish the exchange. This partner role is a planned part of the study design, not extra help to the participant.
+
+I collected three handwritten questionnaires and saved the before-and-after screenshots.
+
+I checked the statistics, confirmed the unclear data, and analyzed the usability problems.
+
+Teammates' Contribution:
+
+Danny and Oskar developed GrinnSkill with me, but they did not join this December 12 study. The study design, the sessions and the analysis are my own responsibility, and I used AI assistance in some steps as described below.
+
+AI Usage:
+
+I used ChatGPT to help design the questionnaire, the standardized tasks and the evaluation posts.
+
+I gave the raw un-anonymized PDF to ChatGPT for first-round analysis.
+
+I used Claude Code to transcribe the questionnaire, organize the data, compute the statistics, organize the qualitative findings and check the related code.
+
+I used Claude Code to make the anonymized PDF and to check the privacy.
+
+The participants' answers, the real sessions and my own observations are real and not AI generated.
+
+## Mastery
+
+This competency is not in the official Portfolio requirements. It is listed in the Sprint 2 planning slides:
+
+> Formal evaluation: run a rigorous, planned user study to evaluate your project
+
+The three questions below are provisional and have not yet been confirmed by Professor Osera.
+
+### Q1. How did you design and conduct your formal user study?
+
+The goal of the study is to see whether users who have not used GrinnSkill deeply can understand and finish the core skill exchange flow. On December 12, 2026 I did three individual in-person sessions in Burling Library, each about 20–30 minutes on the live deployed website, and I prepared the named posts before the study and acted as the designated exchange partner. I used six standardized tasks (account access, finding a skill, creating a post, initiating an exchange, communication through chat, and completing the exchange), and the participants filled in the completion status (independently / with help / not completed), a 1–7 ease rating, one open feedback for each task, a 10-item SUS and 10 overall feedback questions, while I observed the real operations next to the participant and wrote the observation notes the following day as retrospective recollections.
+
+### Q2. What were the results of your formal user study?
+
+The self-reported result is 18 out of 18 independent completion, but I did observe one help request: P2 could not publish a post because the tutorial was not skipped, and this person asked me for help. The mean task ease rating is 6.86 out of 7 from 14 valid ratings, and creating a post has the lowest mean of 6 out of 7; P3 chose N/A for T1–T4 but still did the tasks, so these four answers are not counted in the average. The SUS score is 100, 92.5 and 100 for P1, P2 and P3, the mean is 97.5 out of 100, and together with the 30 qualitative findings the overall feedback is very positive, but the sample is small so I do not say it represents all students.
+
+### Q3. What did you learn from the evaluation, and how would you improve the system?
+
+The evaluation shows three main points to improve. First, post creation needs more energy and the tutorial status can block the user, because P2 could not publish a post without skipping the tutorial and asked me for help, and creating a post also got the lowest ease rating, so the future work is to simplify the post creation process and make the tutorial status and the way to exit more clear. Second, matching and feature discoverability are still problems: two participants think finding a match or starting an exchange is the hardest, and some participants gave feedback about the filter function, for example P1 wanted a Have/Need sorting and P2 wanted better filtering, but the Have/Need toggle and other filters already exist, so the future work is to improve the discoverability of these features and make the matching result more clear. Third, the notification responsiveness is not good: P2 asked for a new message reminder, and I also observed that the notification badge did not appear in time, and in the code version I checked (24be6b6) the notification polls every 30 seconds, so this may cause the delay but I have not confirmed the root cause, and I do not know the exact deployed commit on the study day. So the future work is to do a two-account test to measure the real delay, and then consider a shorter interval or real-time push.
+
+Study Limitations:
+
+There are several limitations in this study. The sample is only three participants and they are all my friends, so it is convenience sampling and cannot represent all Grinnell students. I am the developer and I sat next to the participants, so social desirability bias may make them give more positive ratings. The completion status is self-reported by the participants, so it may not match what I observed, and my observation notes are retrospective recollections written the following day, so there may be some recall bias. There is no precise timing data, so I cannot compare the real operation speed, and the ease ratings are close to the highest score, so there is a ceiling effect and it is hard to see small differences. P3 also opened the website before, so this is not a completely first-time contact, the tutorial was used differently by different participants so the onboarding is not uniform, and the exact deployed commit on the study day is not recorded.

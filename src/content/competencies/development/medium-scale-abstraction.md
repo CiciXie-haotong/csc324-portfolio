@@ -1,99 +1,111 @@
 ---
-title: Medium-scale abstraction
-summary: ExchangeAccess, one reusable class that checks every exchange, chat, and rating permission, used at 27 call sites in three services.
-status: Ready for Review
-order: 30
+title: Medium-scale Abstraction
+status: Pending instructor confirmation
+order: 10
 ---
 
-## Overview
+## Location
 
-The official requirement (Sprint 2 planning slides) is:
+Official prompt (CSC 324 Portfolio requirements):
 
-> *Medium-scale abstraction: features that give team members opportunities to write medium-scale abstractions (i.e., extensible code).*
+> Medium-scale abstraction: Choose a part of the project that you (co-)wrote that employs medium-scale abstraction.
 
-My strongest example is **`ExchangeAccess`**, a backend class I designed and wrote in PR [#123](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/123), which closed issue #79. It puts all of the permission rules for exchanges, chat, and ratings in one place. Three services use it, including one that Danny originally wrote. Later I extended it with a one-line change, and that change protected every exchange-related endpoint at once.
+Repository: grinnell-csc324-fall-2026/skill-trade (backend)
 
-**Status: Ready for Review.**
+Files:
 
-## Process
+backend/src/main/java/com/grinnskill/grinnskills/exchange/ExchangeAccess.java, lines 1–156 (the class itself, and the permission methods requireUser, findForParticipant, lockForParticipant, statusForParticipant, requireActive, requireChatOpen, requireRatable, requirePending, requireCanAnswer, requireCanWithdraw)
 
-### The problem
+backend/src/test/java/com/grinnskill/grinnskills/exchange/ExchangeAccessTests.java, lines 1–270 (unit tests for the abstraction)
 
-In GrinnSkill, two students work together in an **exchange**. Many actions depend on the same questions:
+Related PRs:
 
-1. Is the user logged in?
-2. Is the user one of the two participants? If not, the user gets the **same 404** as for a missing exchange, so strangers cannot learn which exchanges exist.
-3. Is the exchange in the right status for this action (for example ACTIVE for chat, COMPLETED for rating)?
-4. Which participant is allowed to do this action?
+PR #123 "Refactor #79: Centralize exchange and rating permission checks" (main refactor, +722 / -116)
 
-Before the refactor, `ExchangeService`, `ChatService`, and `RatingService` each had their own copies of these checks. That included duplicated helper methods (`requireUser`, `exchangeNotFound`) and about seven inline "find, filter, throw" blocks. The copies were not identical. For example, the older `RatingService` code did not check for a missing (null) user. In Sprint 2 I filed issue #79, "Refactor exchange and review permission checks", to fix this.
+PR #126 "Fix #71: Safe account deletion and anonymization" (later extension, added deleted account check)
 
-### The design
+Code locations to check on the portfolio page:
 
-`ExchangeAccess` is a small, package-private class. Each service creates one with the user and exchange repositories, then calls one method that matches the rule it needs. The class:
+ExchangeAccess.requireUser and ExchangeAccess.findForParticipant (the login check and participant check)
 
-- loads the current user from the login session;
-- loads the exchange **only if** the user is a participant (otherwise it throws the same "not found" error);
-- checks the exchange status using new helper methods on `ExchangeStatus` (`isActive()`, `isRatable()`);
-- returns the loaded objects, so the service can continue with clean code.
+ExchangeAccess.requireActive / requireChatOpen / requireRatable (the status check)
 
-I also wrote `docs/exchange-permissions.md` to explain the rules for my teammates.
+The filter(user -> !user.isDeleted()) line (the later added deleted account check)
 
-### How it was extended
+Because the GrinnSkill source code is private, I do not display the code excerpts on the page, only the file links and line numbers remain.
 
-On November 29, I implemented safe account deletion in PR [#126](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/126). Deleted accounts must not be able to use old sessions. Because all permission checks go through `ExchangeAccess`, I only needed to add **one filter line** (skip deleted users) inside it. After that, every exchange, chat, and rating endpoint rejected deleted accounts. I did not change those services. This is the main reason I think it counts as extensible code and not only a helper method.
+### Displayed evidence
 
-### An earlier, smaller example: `EmailSender` (Sep 28 – Oct 12)
+<div class="evidence-gallery">
+<figure class="evidence-figure"><a href="images/daybook/2026-11-23.jpg" target="_blank" rel="noopener"><img src="images/daybook/2026-11-23-sm.jpg" alt="Handwritten notebook page, November 23, 2026" width="960"></a><figcaption>Handwritten notebook page, November 23, 2026 · <a href="#/daybook#entry-2026-11-23-exchange-access-review-process">Daybook entry</a> · <a href="images/daybook/2026-11-23.jpg" target="_blank" rel="noopener">Full size</a></figcaption></figure>
+<figure class="evidence-figure"><a href="images/daybook/2026-11-29.jpg" target="_blank" rel="noopener"><img src="images/daybook/2026-11-29-sm.jpg" alt="Handwritten notebook page, November 29, 2026" width="960"></a><figcaption>Handwritten notebook page, November 29, 2026 · <a href="#/daybook#entry-2026-11-29-account-deletion-rating-bug">Daybook entry</a> · <a href="images/daybook/2026-11-29.jpg" target="_blank" rel="noopener">Full size</a></figcaption></figure>
+</div>
 
-In my Sep 28 notebook I drew the login design with `EmailSender` as an "abstraction for sending verification codes" and `ConsoleEmailSender` as the "development implementation". I added both that same day (commit [`8e75d99`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/8e75d99)). On Oct 12 I added `ResendEmailSender` as a second implementation for real email ([PR #39](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/39)), and `AuthService` did not need to know which one is used. This example is smaller than `ExchangeAccess`, but it shows the same idea: code that can be extended without changing the code that uses it.
+### Evidence references
 
-## My Contributions
+- Repository: [`grinnell-csc324-fall-2026/skill-trade`](https://github.com/grinnell-csc324-fall-2026/skill-trade) (private course repository; GitHub links need course-organization access). File links are pinned to commit `24be6b6` (`main`, November 30, 2026).
+- [`backend/src/main/java/com/grinnskill/grinnskills/exchange/ExchangeAccess.java`, lines 43–156](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/exchange/ExchangeAccess.java#L43-L156) (file has 156 lines) — class `ExchangeAccess`; git blame at `24be6b6`: CiciXie-haotong (me) 156/156 lines
+- [`backend/src/main/java/com/grinnskill/grinnskills/exchange/ChatService.java`, line 49](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/exchange/ChatService.java#L49) — first reference to `ExchangeAccess` (5 references in the file)
+- [`backend/src/main/java/com/grinnskill/grinnskills/exchange/DeletedAccountExchanges.java`, line 28](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/exchange/DeletedAccountExchanges.java#L28) — mentions `ExchangeAccess` only in a code comment
+- [`backend/src/main/java/com/grinnskill/grinnskills/exchange/ExchangeService.java`, line 39](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/exchange/ExchangeService.java#L39) — first reference to `ExchangeAccess` (8 references in the file)
+- [`backend/src/main/java/com/grinnskill/grinnskills/exchange/RatingService.java`, line 18](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/exchange/RatingService.java#L18) — first reference to `ExchangeAccess` (4 references in the file)
+- [`backend/src/main/java/com/grinnskill/grinnskills/exchange/dto/ExchangeResponse.java`, line 111](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/exchange/dto/ExchangeResponse.java#L111) — mentions `ExchangeAccess` only in a code comment
+- [`backend/src/test/java/com/grinnskill/grinnskills/exchange/ExchangeAccessTests.java`, lines 1–270](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/test/java/com/grinnskill/grinnskills/exchange/ExchangeAccessTests.java#L1-L270) — 17 `@Test` methods; git blame at `24be6b6`: CiciXie-haotong (me) 270/270 lines
+- [`docs/exchange-permissions.md`, lines 1–107](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/exchange-permissions.md#L1-L107)
+- [PR #123](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/123) “Refactor #79: Centralize exchange and rating permission checks” — opened by CiciXie-haotong (me), merged 2026-11-23
+- [PR #126](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/126) “Fix #71: Safe account deletion and anonymization” — opened by CiciXie-haotong (me), merged 2026-11-29
+- [Issue #79](https://github.com/grinnell-csc324-fall-2026/skill-trade/issues/79) “Refactor exchange and review permission checks” — opened by CiciXie-haotong (me), closed
+- [Issue #71](https://github.com/grinnell-csc324-fall-2026/skill-trade/issues/71) “Can't delete accounts” — opened by lblancha528 (Oskar), closed
+- [Daybook: Sep 28 notebook notes on architecture and decomposition](#/daybook#entry-2026-09-28-architecture-decomposition)
+- [Commit `7310b51`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/7310b51) “refactor: centralize exchange and rating permission checks” — CiciXie-haotong (me), 2026-11-23; `Co-Authored-By: Claude` line: no
+- [Commit `c9775d6`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/c9775d6) “fix: implement safe account deletion and anonymization” — CiciXie-haotong (me), 2026-11-29; `Co-Authored-By: Claude` line: no
 
-- I wrote all 156 lines of `ExchangeAccess.java` (git blame shows no later changes by teammates).
-- I moved `ExchangeService`, `ChatService`, and **Danny's `RatingService`** onto it while keeping the API behavior the same.
-- I added unit tests for the class (`ExchangeAccessTests`) and API regression tests. The PR reports 23 unit tests and 5 API regression tests; the full suite passed with 659 tests.
-- I wrote `docs/exchange-permissions.md`.
-- I later extended it for deleted accounts (PR #126).
+## Contribution
 
-### A second, smaller example
+My contribution:
 
-In the frontend, I wrote `notificationEvents.js`, a tiny event helper. `announcingChange(promise)` wraps any API request and tells the notification badge to refresh when the request finishes, even if it fails. It has 11 call sites. Oskar's later rating code also uses it.
+I wrote the ExchangeAccess class in PR #123. I moved the repeated login check, participant check and status check from ExchangeService, ChatService and RatingService into this one class.
 
-## Evidence
+I added isActive() and isRatable() to ExchangeStatus, so the status rules live in one place.
 
-| What | Link |
-| --- | --- |
-| The class (on `main`) | [`ExchangeAccess.java` L8–L156](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/exchange/ExchangeAccess.java#L8-L156) |
-| Refactor PR (closes #79) | [PR #123](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/123), commit [`7310b51`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/7310b51) |
-| Extension for deleted accounts | [PR #126](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/126), commit [`c9775d6`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/c9775d6) |
-| Design document | `docs/exchange-permissions.md` (added in PR #123) |
-| Frontend helper | [`notificationEvents.js`](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/frontend/src/api/notificationEvents.js#L1-L36) |
+I refactored the three services to call ExchangeAccess instead of doing their own checks.
 
-Measured on `main` (November 30):
+I wrote the 23 unit tests in ExchangeAccessTests and 5 API regression tests.
 
-- **Reuse:** 27 calls to `ExchangeAccess` (ChatService 11, ExchangeService 12, RatingService 4).
-- **Coverage:** JaCoCo measured **39/39 lines** and **15/16 branches** of the class as covered by tests.
+I wrote docs/exchange-permissions.md.
 
-> 🔒 Links to `grinnell-csc324-fall-2026/skill-trade` point to a **private course repository**. They need access to the course GitHub organization. I describe the code here instead of copying it, because the repository is private.
+In PR #126, I extended ExchangeAccess with the deleted account check (filter(user -> !user.isDeleted())), so the account deletion feature can reuse the same abstraction. The other parts of the account deletion feature (anonymization, hiding posts, session invalidation) were also part of my work on PR #126, and I used AI help there too.
 
-### Daybook entries
+Teammate contribution and collaboration:
 
-- [Sep 21 (notebook): comparing a single-file GPA calculator with a version split into functions](#/daybook#entry-2026-09-21-server-tools-architecture-sql-prep)
-- [Sep 28 (notebook): architecture and decomposition, and my login design with the `EmailSender` abstraction](#/daybook#entry-2026-09-28-architecture-decomposition)
-- [Oct 12: adding `ResendEmailSender` as a second implementation](#/daybook#entry-2026-10-12-resend-email)
-- [Nov 23: the `ExchangeAccess` refactor](#/daybook#entry-2026-11-23-exchange-access-review-process)
-- [Nov 29: extending `ExchangeAccess` for deleted accounts](#/daybook#entry-2026-11-29-account-deletion-rating-bug)
+Danny worked on the RatingService part before my refactor. The rating logic and the original checks were written by him. In PR #123 I moved the shared permission check out of RatingService into ExchangeAccess, and changed his inline partner lookup to call the existing exchange.partnerOf(...) method. This was an equivalent refactor, so his rating business logic is still the same.
 
-## Reflection
+PR #123 was merged by Oskar (lblancha528), and PR #126 was merged by Danny (Dannywen1213dup). PR #123 requested Oskar and Danny as reviewers, and PR #126 requested only Oskar, but neither PR had a formal GitHub Review submitted and there were no conversation comments on the PR pages. There was informal discussion, but I cannot confirm whether the in-person discussion counted as a complete code review.
 
-Before the refactor, similar permission checks appeared in multiple services. Moving these checks into `ExchangeAccess` made the code easier to maintain and extend. The account-deletion feature provided a concrete example of this benefit because the shared permission logic could be updated in one place. Existing API tests also helped verify that the refactor preserved the expected behavior and error responses.
+I talked with Danny offline about the RatingService part, to make sure the rating behavior did not change after I moved the checks into ExchangeAccess. This was a face-to-face discussion, so it is not in the Teams record.
 
-## Lessons Learned
+I also discussed the refactor with the whole group offline, to explain why we centralize the permission checks and to ask if anyone disagreed with the direction.
 
-- Duplicated security checks drift apart over time. Putting them in one class makes them easier to test and to change.
-- A good abstraction should make the *next* feature easier. Account deletion was the real test of this one.
-- Writing a short design document can help teammates understand and use an abstraction consistently.
+AI usage:
 
-## AI Use
+I used Claude to help me read the old permission code and to check if I missed any check when moving code into ExchangeAccess.
 
-While working on GrinnSkill, I used Claude (through Claude Code) as a programming assistant. 31 of my 51 GrinnSkill commits include a `Co-Authored-By: Claude` line. I also used Claude Code to collect evidence from my GitHub records and draft this page, and I reviewed and modified it.
+Claude also helped me write some of the unit test cases, but I ran them myself and fixed the failing ones.
+
+The main design decision (which checks go into ExchangeAccess and which stay in the services) I made myself after reading the code and after the offline discussion with the group.
+
+I did not let AI write the whole class. Sometimes I wrote the methods and then asked AI to review, and sometimes after AI wrote something, I checked and tried to understand it, then modified it.
+
+## Mastery
+
+### What functionality does your code sample abstract away?
+
+ExchangeAccess abstracts away the permission logic of the exchange feature. Before, every service needed to know how to check "is the user logged in", "is the user a participant", and "is the exchange status allowed". Now these checks are in one class, and the services just call methods like requireUser, findForParticipant and requireActive. The class also gives one place to choose between a normal read, a read with row lock, and a status-only read.
+
+### How does it mechanical achieve abstraction?
+
+It uses a Java class with methods, the UserRepository and ExchangeRepository interfaces, and an ExchangeException with a Reason. Each method does the check inside, and then it either returns a result or throws the exception, while some void methods just return normally when the check passes. The status rules are also put inside the ExchangeStatus enum with isActive() and isRatable(), and the require... methods turn the boolean into a proper error message. For changes, lockForParticipant uses findByIdForUpdate; the lock only stays until the transaction ends, so the service that calls it still needs a transaction boundary like @Transactional.
+
+### What purpose does this abstraction serve in your larger program?
+
+First, it removes duplication, because three services used to have almost the same permission code. Second, it keeps the security rule consistent: a stranger gets "Exchange not found" instead of "not allowed", so they cannot tell if an exchange exists. Third, it makes extension easier for the current-user check: when we added safe account deletion in PR #126, the deleted-user filter was added only in requireUser, and the existing requireUser calls in ChatService and ExchangeService got the new rule without changing those service files. The partner-deleted case is different and needed a small extra check in RatingService, because the shared requireUser only checks the current user.

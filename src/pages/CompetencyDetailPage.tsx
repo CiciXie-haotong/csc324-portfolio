@@ -23,7 +23,6 @@ export function CompetencyDetailPage() {
   return (
     <>
       <PageHeader eyebrow={`${category.label} competency`} title={competency.title}>
-        {competency.summary && <p>{competency.summary}</p>}
         <StatusBadge status={competency.status} />
       </PageHeader>
 

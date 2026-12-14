@@ -1,12 +1,12 @@
 # CSC 324 Portfolio
 
-Personal portfolio for CSC 324: Software Development at Grinnell College, built with React, TypeScript, and Vite. It is a static site with no backend, database, or authentication.
+Personal portfolio for CSC 324: Software Design and Development at Grinnell College, built with React, TypeScript, and Vite. It is a static site with no backend, database, or authentication.
 
 Pages:
 
 - **Home** — introduction, featured project, competency overview
 - **Projects** — GrinnSkill case study
-- **Competencies** — index by area (Self-Learning, Design, Development, Verification, Advanced, Quality), a page per area, and any number of individual competency pages within each area
+- **Competencies** — index by area (Development, Verification, Design, Engineering, Advanced, Quality), a page per area, and any number of individual competency pages within each area
 - **Daybook** — chronological engineering log
 - **About** — biography and links
 
@@ -44,7 +44,7 @@ Each category has its own folder, and each folder can hold any number of compete
 ```
 src/content/competencies/
   _template.md
-  self-learning/   design/   development/   verification/   advanced/   quality/
+  development/   verification/   design/   engineering/   advanced/   quality/
 ```
 
 To add a competency, copy `src/content/competencies/_template.md` into the right category folder and rename it. The folder sets the category and the file name becomes the URL (`development/testing-offers.md` → `/competencies/development/testing-offers`). It appears automatically on the Competencies index, its category page (`/competencies/development`), and the Home page counts. Front matter:
@@ -58,15 +58,16 @@ order: 30               # sort order within the category
 ---
 ```
 
-Each page uses the same six `##` sections: Overview, Process, My Contributions, Evidence, Reflection, Lessons Learned. A missing or empty section is shown with a TODO marker automatically. Use `###` sub-headings inside a section for more structure; any extra `##` section is shown after the six standard ones. The older heading `Evidence/Artifacts` is still accepted as `Evidence`.
+Each standard page uses three `##` sections that follow the official sample structure: Location, Contribution, Mastery. A missing or empty section is shown with a TODO marker automatically; any extra `##` section is shown after the three standard ones. A page with `template: custom` in its front matter (for example Collaboration and Quality) renders its own `##` sections in file order instead.
 
 ### Daybook entries
 
-Copy `src/content/daybook/_template.md` to a file such as `2026-11-03-offer-states.md` and set `date` (YYYY-MM-DD), `title`, and comma-separated `tags`. Entries are sorted newest first.
+Copy `src/content/daybook/_template.md` to a file such as `2026-11-03-offer-states.md` and set `date` (YYYY-MM-DD), `title`, comma-separated `tags`, and an optional `source` (shown under the title). Entries are sorted newest first.
 
 ### Markdown conventions
 
 - `TODO` anywhere in text is highlighted.
+- A paragraph containing only `{{write: ID}}` (optionally `{{write: ID | note}}`) renders a labelled writing area for text that has not been supplied yet.
 - `![Description](TODO)` renders a labelled screenshot placeholder.
 - `[Commit or PR](TODO)` renders a visible "link TODO" badge instead of a broken link.
 - `![Description](images/file.png)` loads `public/images/file.png` (the base path is added automatically).

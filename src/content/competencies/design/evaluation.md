@@ -1,103 +1,167 @@
 ---
 title: Evaluation
-summary: I ran three usability sessions with the GrinnSkill MVP on November 16 and recorded anonymized difficulty ratings, observations, and suggestions.
-status: Partial Evidence
-order: 25
+status: Pending instructor confirmation
+order: 40
 ---
 
-## Overview
+## Location
 
-The official requirement (Sprint 2 planning slides) is:
+Official prompt (CSC 324 Portfolio requirements):
 
-> *Evaluation: plan to run user studies next week with your MVP to get feedback on how to improve the product.*
+> Evaluation: Identify relevant artifacts from the human-centered design process that address the following points.
 
-On **November 16, 2026** I ran usability sessions with **3 participants** (P1–P3) on the GrinnSkill MVP. I used the same 4 tasks with each person and recorded 1–5 difficulty ratings, observations, and suggestions.
+Repository: grinnell-csc324-fall-2026/skill-trade
 
-**Status: Partial Evidence.** I personally conducted all three sessions, and the results are recorded in an anonymized write-up that I committed on November 29. The evidence is limited: there were only three participants, and my original handwritten or phone notes from November 16 were not saved in the repository, so the write-up, written later, is the main record.
+Reference commit: 24be6b6
 
-## Process
+Original commit: f4eaaef (September 22, 2026)
 
-### Team context
+Main artifact: docs/prototyping/Prototyping.md
 
-User studies were planned for Sprint 2. In my Sprint 2 plan (PR [#83](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/83)) I was assigned to "help conduct user studies". **Oskar** prepared the interview guide with 4 tasks and a 1–5 difficulty scale (committed November 13). He also ran the team's first post-MVP interviews with two students. His interviews led to issues #85–#94 and to his PRs #97, #99, #103, and #105. **That chain is Oskar's work.**
+Study date: September 20, 2026
 
-### My sessions (November 16)
+Line ranges inside this document:
 
-I used Oskar's 4 tasks with three participants:
+My research question and initial evaluation script: lines 27–42
 
-1. Find a service
-2. Search and filter
-3. Send an offer
-4. Locate exchanges and chat
+My specific research question: line 31
 
-Each participant rated each task from 1 (easiest) to 5 (hardest):
+Initial evaluation script: lines 35–40
 
-| Task | P1 | P2 | P3 | Mean |
-| --- | ---: | ---: | ---: | ---: |
-| Find a service | 1 | 2 | 3 | 2.00 |
-| Search and filter | 1 | 2 | 2 | 1.67 |
-| Send an offer | 3 | 2 | 1 | 2.00 |
-| Locate exchanges/chat | 2 | 3 | 2 | 2.33 |
-| **Participant mean** | 1.75 | 2.25 | 2.00 | **2.00** |
+Prototype interactions: lines 104–117
 
-Main observations:
+Complete organized evaluation record: lines 118–262
 
-- P1 and P2 understood login quickly and used the filters successfully.
-- P1 found a category confusing: cat care was listed under "Digital Services".
-- P1 found it inconvenient to create a post before sending an offer.
-- P3 found that searching "cat" did not find posts about a "kitten".
-- One collective note (not tied to one participant): a new message showed up in the chat sidebar, but not in the open chat window until the page was refreshed.
+Research goal: line 120
 
-The group also suggested: a latest-message preview in the chat sidebar, rating changes, user blocking, and synonym search.
+User study tasks: line 128
 
-## My Contributions
+AI-organized findings: lines 130–141 (need to compare with the original questionnaire)
 
-- I ran the three sessions and recorded the ratings and observations.
-- On the same day, I merged PR [#113](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/113). It fixes chat polling that could get stuck when a request never finished, which matches the chat refresh problem noted in the sessions. It adds a 15-second timeout, automatic recovery, and regression tests. The records do not show whether the study caused this fix.
-- I added **latest-message previews** to the exchange sidebar in PR [#115](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/115). The same suggestion appears in the study notes. Oskar had also filed it as issue #111 at 09:40 that morning, and my code was committed at 17:28 the same day.
-- Later, I wrote the anonymized study package (sessions, ratings CSV, findings matrix) in PR [#130](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/130).
+Combined filtering analysis: line 236
 
-Other changes after the study were made by teammates:
+Main Evaluation Insight: lines 241–247
 
-- Danny added rating changes (PR #120).
-- Oskar added new pet-care tags and renamed the category (PR #122).
+Design Recommendations: lines 249–261
 
-Two-way ratings (Danny, PR #109) were written **before** my sessions, so the study did not cause them.
+Search range suggestion: line 257
 
-## Evidence
+Team privacy design decisions: lines 407–409
 
-| What | Link |
-| --- | --- |
-| Session notes, ratings, and findings matrix (anonymized) | [PR #130](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/130), `docs/formal-evaluation/` |
-| Chat polling fix + regression tests (same day as the study) | [PR #113](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/113), commit [`2a9db81`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/2a9db81) |
-| Chat message previews | [PR #115](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/115), commit [`d6c384d`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/d6c384d) |
-| Suggestion recorded before my code | Issue [#111](https://github.com/grinnell-csc324-fall-2026/skill-trade/issues/111) (filed by Oskar) |
-| Oskar's interview guide | `docs/GrinnSkill Post-MVP User Study.md` (Oskar) |
+Supporting evidence:
 
-**Note:** I do **not** use the "Sprint 2.1 MVP User Study" section of the Post-MVP study document as evidence, because that section says it contains fictional planning notes.
+Original questionnaire, original-sources/PROTOTYPING-questionnaire-original.md (contains real names, not published)
 
-> 🔒 Links to `grinnell-csc324-fall-2026/skill-trade` point to a **private course repository**. They need access to the course GitHub organization.
+Anonymized questionnaire, snippets/prototyping-questionnaire-anonymized.md (using P1, P2, P3)
 
-### Missing evidence
+PROTOTYPING-verification.md §24–30 (the check between original data and AI-organized results)
 
-- My original notes from November 16 (paper or phone). The repository write-up was made 13 days later.
+EVALUATION-verification.md §7–8 (the evaluation investigation and evidence selection)
 
-### Daybook entries
+evaluation-excerpts.md (evaluation evidence excerpts)
 
-- [Sep 18 (notebook): evaluation and assessment playbooks](#/daybook#entry-2026-09-18-evaluation-product-pitches)
-- [Nov 9: Oskar's post-MVP interviews and the issues from them](#/daybook#entry-2026-11-09-linked-posts)
-- [Nov 16: my usability sessions and the chat changes that day](#/daybook#entry-2026-11-16-usability-sessions)
+Teams records T7, T8, T11, T13 (prototype study and team discussion)
 
-## Reflection
+Commit 0d18b80 (October 12, redrawn category icons)
 
-The user study showed that the main tasks were generally manageable, with an overall average difficulty rating of 2.00 out of 5. However, the sessions also revealed problems with categories, search, and chat usability. These findings helped identify areas that needed improvement. If I conducted another study, I would record task completion, completion time, and participant feedback more systematically.
+PR #67 (Oskar integrated my category icons into the product)
 
-## Lessons Learned
+README line 397 (credits the category drawings to me)
 
-- Write up the study on the same day, while the notes are fresh.
-- Link each product change to the issue or observation that caused it. Then it is clear what the study changed.
-- Keep participant data anonymous from the beginning.
+Note: this same study is also used for the Prototyping competency, but here I focus on the evaluation method, the data analysis, and the future development direction, not the prototype making process. There is also a difference between the original questionnaire and the AI-organized document, and I use the original questionnaire to check the results.
 
-## AI Use
+### Displayed evidence
 
-While working on GrinnSkill, I used Claude (through Claude Code) as a programming assistant. 31 of my 51 GrinnSkill commits include a `Co-Authored-By: Claude` line. I also used Claude Code to collect evidence from my GitHub records and draft this page, and I reviewed and modified it. Claude Code also helped me organize the study write-up in PR #130. All ratings and observations come from my session records, not from AI.
+<div class="evidence-gallery">
+<figure class="evidence-figure"><a href="images/daybook/2026-09-18.jpg" target="_blank" rel="noopener"><img src="images/daybook/2026-09-18-sm.jpg" alt="Handwritten notebook page, September 18, 2026" width="960"></a><figcaption>Handwritten notebook page, September 18, 2026 · <a href="#/daybook#entry-2026-09-18-evaluation-product-pitches">Daybook entry</a> · <a href="images/daybook/2026-09-18.jpg" target="_blank" rel="noopener">Full size</a></figcaption></figure>
+<figure class="evidence-figure evidence-figure--icon"><a href="images/category-icon-food.png" target="_blank" rel="noopener"><img src="images/category-icon-food.png" alt="Hand-drawn category icon: food" width="2048"></a><figcaption>Category icon: food</figcaption></figure>
+<figure class="evidence-figure evidence-figure--icon"><a href="images/category-icon-tutoring.png" target="_blank" rel="noopener"><img src="images/category-icon-tutoring.png" alt="Hand-drawn category icon: tutoring" width="2048"></a><figcaption>Category icon: tutoring</figcaption></figure>
+</div>
+
+### Evidence references
+
+- Repository: [`grinnell-csc324-fall-2026/skill-trade`](https://github.com/grinnell-csc324-fall-2026/skill-trade) (private course repository; GitHub links need course-organization access). File links are pinned to commit `24be6b6` (`main`, November 30, 2026).
+- **Sample reuse:** this is the same study as the [Prototyping](#/competencies/design/prototyping) page. Permission to use it for both competencies is pending instructor confirmation.
+- [`docs/prototyping/Prototyping.md`, lines 27–42](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/prototyping/Prototyping.md#L27-L42) — my prototyping research question (line 31) and initial evaluation script (lines 35–40)
+- [`docs/prototyping/Prototyping.md`, lines 104–117](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/prototyping/Prototyping.md#L104-L117) — prototype interactions
+- [`docs/prototyping/Prototyping.md`, lines 128–141](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/prototyping/Prototyping.md#L128-L141) — study tasks (line 128) and the AI-organized key findings (lines 130–141), some broader than the original questionnaire supports
+- [`docs/prototyping/Prototyping.md`, lines 241–247](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/prototyping/Prototyping.md#L241-L247) — organized main evaluation insight
+- [`docs/prototyping/Prototyping.md`, lines 249–261](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/prototyping/Prototyping.md#L249-L261) — organized design recommendations (search scope suggestion, line 257)
+- [`docs/prototyping/Prototyping.md`, lines 407–409](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/prototyping/Prototyping.md#L407-L409) — team decision: no search by name; public/private profile design
+- Lines 118–127, 142–228, and 229–239 of the same document name the participants and are not linked here.
+- [Commit `f4eaaef`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/f4eaaef) “Add files via upload” — CiciXie-haotong (me), 2026-09-22; `Co-Authored-By: Claude` line: no
+- Original questionnaire, September 20, 2026 (13 questions including the name question; 3 respondents; self-reported answers): kept locally, not published. An anonymized copy (P1–P3) is kept as supporting evidence pending instructor approval.
+- Interactive prototype (GPT-built from my drawings): address withheld because it shows real students’ names.
+- [Commit `0d18b80`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/0d18b80) “Add files via upload” — CiciXie-haotong (me), 2026-10-12: redrawn category icons; [`README.md`, lines 397–397](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/README.md#L397-L397) credits the drawings to me
+- [PR #67](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/67) “UI makeover: green nav, category filters, redesigned pages, author details” — opened by lblancha528 (Oskar), merged 2026-10-25: my drawings as category filters in the product navigation
+- Teams group chat (private; not published): September 20, September 24, October 12, October 25
+- Not used here: the second-round MVP study and PR #130 are reserved for the Advanced Formal Evaluation competency; a heuristic evaluation is a separate pending task.
+- [Daybook: Sep 18 notebook notes](#/daybook#entry-2026-09-18-evaluation-product-pitches)
+
+## Contribution
+
+My contribution:
+
+I set the research goal: to evaluate whether users can understand the category icons, use search and filtering, and find the services they need.
+
+I designed the questionnaire myself, with 12 real research questions and 1 name question.
+
+I organized three participants to use the interactive prototype remotely.
+
+I designed five real operation tasks: browse baking services without search (Q3), find people who offer baking (Q5), find people who need baking (Q6), clear the category filter (Q8), and search for a game account post (Q9). There is also one concept-understanding question about the difference between Supply and Demand (Q7), but I do not count it as an operation task.
+
+I collected the icon understandability rating (1–10), the operation reports, the search preference, and the improvement suggestions.
+
+I used AI to help organize the feedback and convert it into Markdown.
+
+Later I found the original questionnaire again, and I compared the organized conclusions with the original answers. I found that some AI-organized results go beyond what the original data can support, for example the organized document says that all three participants found baking or cooking content without using the search bar, but actually only two reported clicking the category icon.
+
+I discussed the category range, the icon understandability, and the visual style with Oskar.
+
+I redrew the category icons and uploaded them on October 12.
+
+Teammate contribution:
+
+Danny and Oskar each worked on other prototype research questions. They did not join this three-person questionnaire study directly.
+
+Oskar later discussed the category and icon design with me, and he integrated my redrawn icons into the real product in PR #67.
+
+The team discussed the search range and the privacy issue together.
+
+AI usage:
+
+GPT turned my static drawings into the interactive prototype, but I designed the prototype and the research tasks.
+
+AI helped me organize the feedback and convert it into Markdown. The real answers are from the participants, I collected them myself.
+
+Later AI helped me compare the organized document with the original questionnaire, and I checked which conclusions can really be supported by the original data.
+
+Evidence limitations:
+
+Sample size is only 3, so it cannot represent all Grinnell students.
+
+The responses are self-reported. The participants report their own actions, I did not watch them directly.
+
+There is no recorded task duration, so I cannot compare real completion time.
+
+There is no video recording, so I cannot replay and check the exact operations.
+
+Task success is not independently verified. For example, typing "game" does not prove the participant really found the target post.
+
+Some AI-organized findings are over-general, and I corrected them with the original questionnaire.
+
+I cannot fully verify whether the current prototype version is the same as the September version.
+
+## Mastery
+
+### What was the design of your user study to evaluate your artifact?
+
+On September 20, 2026 I did a remote user study with three participants to evaluate whether they can understand the category icons, use search and filtering, and find the services they need. I used a task-based questionnaire with 12 real research questions and 1 name question: the questions ask them to find a baking service without search, find a service that offers baking, find a service that needs baking, clear the filter, search for a game account post, explain the Supply/Demand difference, rate the icon understandability from 1 to 10, and say which finding way they prefer. The study collects both quantitative data (the 1–10 icon rating) and qualitative data (their operation reports, preferences and suggestions), but I want to be clear that the operation data is self-reported by the participants, and I did not directly observe them.
+
+### What were the results of this user study?
+
+For the icons, the average understandability rating is 9 out of 10 (P1 10, P2 8, P3 9), and all three participants roughly understand the icons as skill categories, but two out of three still say the Errands / Everyday Help icon is confusing. For the operation tasks, two out of three reported clicking a category icon to find baking, two reported using Category plus Supply, two reported using Category plus Demand, two explained the Supply/Demand difference clearly and one only described the toggle button, and all three typed "game" in the search bar. For the preference, two participants prefer category filters and one prefers the search bar, and their reasons are different: P1 is not sure about the right keyword, P2 thinks category browsing may be slow when there are many posts, and P3 thinks the number of categories is small and the icons help understanding.
+
+### What were the main points of future development that you took away from this activity?
+
+From the participant suggestions, I got three concrete directions: P1 wants to click a category icon in the detail page and go back to the same category, P2 wants a short text label under each icon, and P3 wants simpler icons, and together with the Errands confusion this shows icon recognizability is more important than just looking nice. From the results I also think the product should keep both search and category browsing, because different users prefer different ways, and we need to balance the search convenience with privacy, since some users expected to search by name, major and class year but the team decided not to allow name search. These findings and my later discussion with Oskar about the category range and icon design became the base for me to redraw the category icons, and Oskar later integrated the new icons into the product navigation in PR #67.

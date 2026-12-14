@@ -1,8 +1,6 @@
 ---
-title: Set up this portfolio site
+title: "October 27, 2026"
 date: 2026-10-27
-tags: portfolio
-source: Written at the time
+source: Handwritten notebook (photo)
+images: daybook/2026-10-27.jpg
 ---
-
-I created this portfolio site with React, TypeScript, and Vite. The page content is stored in Markdown files under `src/content/`.

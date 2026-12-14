@@ -6,7 +6,9 @@ import react from '@vitejs/plugin-react';
 // (e.g. VITE_BASE=/ for a custom domain or user site).
 const REPO_BASE = '/csc324-portfolio/';
 
-export default defineConfig(({ command }) => ({
+// `vite preview` serves the built files, so it needs the same base as the build
+// (otherwise the built index.html requests /csc324-portfolio/assets/... and gets a blank page).
+export default defineConfig(({ command, isPreview }) => ({
   plugins: [react()],
-  base: process.env.VITE_BASE ?? (command === 'build' ? REPO_BASE : '/'),
+  base: process.env.VITE_BASE ?? (command === 'build' || isPreview ? REPO_BASE : '/'),
 }));

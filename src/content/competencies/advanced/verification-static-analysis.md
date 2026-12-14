@@ -1,113 +1,257 @@
 ---
-title: Verification (Advanced) — Static Analysis with SpotBugs
-summary: I ran SpotBugs at maximum effort on the whole backend, classified all 43 findings, fixed the one real defect, and re-checked the results after later changes.
-status: Ready for Review
-order: 50
+title: Verification through Static Analysis (provisional)
+status: Pending instructor confirmation
+order: 20
 ---
 
-## Overview
+## Location
 
-The official requirement (Sprint 2 planning slides) is:
+Sample: SpotBugs Static Analysis and Verification of the GrinnSkill Backend
 
-> *Verification: use static analysis or formal verification tools to rigorously assert the correctness of a portion of your project.*
+Repository: grinnell-csc324-fall-2026/skill-trade
 
-I used **SpotBugs**, a static analysis tool for Java, on the GrinnSkill backend. I configured it to be as strict as possible:
+Reference commit: 24be6b6
 
-- effort **Max**, threshold **Low** (report even low-priority findings);
-- no exclude filters;
-- no `@SuppressFBWarnings` annotations anywhere.
+Full commit hash: 24be6b640b021360d98ed3fac1a29e7df1123abf
 
-I ran it three times. I classified **every** finding as one of: confirmed defect, false positive, or intentional design. I fixed the one confirmed defect, and I compared the findings between runs one by one.
+Development period: November 29–30, 2026
 
-**Status: Ready for Review.**
+Later recheck: December 13, 2026
 
-## Process
+GitHub evidence:
 
-### Setup
+PR #128 "feat: add SpotBugs static analysis and verification evidence", commit 0a358c8 (configuration, analysis, targeted fix and evidence; merged by Danny)
 
-I added the `spotbugs-maven-plugin` (version 4.10.5.0) to `backend/pom.xml` in PR [#128](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/128). It is **opt-in**: it is not bound to a Maven build phase, so it never fails a normal build, and it does not run in CI. To run it, use:
+PR #131 "Record Post-merge SpotBugs Verification After Issue #71", commit efb0da1 (the analysis report and evidence after the account deletion change; self-merged)
 
-`./mvnw -B clean compile spotbugs:spotbugs`
+PR #126 / Issue #71 (the account deletion refactor background)
 
-### The three runs
+Commit 76fe75a (the third analysis round)
 
-| Run | Date | Classes analyzed | Findings | What changed before this run |
-| --- | --- | ---: | ---: | --- |
-| Baseline | Nov 29 | 206 | **43** | — |
-| After my fix | Nov 29 | 206 | **42** | I fixed the one confirmed defect |
-| After account deletion (#71) | Nov 30 | **211** | **39** | My account-deletion PR #126 rewrote `AccountService` and added 5 classes |
+PR #123 / commit 7310b51 (the earlier refactor that left the unused field)
 
-All three runs reported **0 missing classes** and **0 analysis errors**.
+PR #128 was opened on November 29 01:24 CST and merged by Danny at 11:58 CST, and PR #131 was opened on November 30 00:10 CST and self-merged at 00:13 CST, so neither PR received a formal code review. Both implementation commits have a Claude co-author line.
 
-**Important:** 43 → 39 does **not** mean four bugs were fixed.
+Configuration environment:
 
-- **43 → 42:** one real defect fixed on purpose (below).
-- **42 → 39:** three findings disappeared as a **side effect** of the account-deletion rewrite. They were "intentional design" findings about injected services in `AccountService`. The new code no longer has those fields, so SpotBugs stopped reporting them. I did not change that code because of SpotBugs.
+SpotBugs Maven Plugin: 4.10.5.0
 
-### Classification of the 43 baseline findings
+SpotBugs Core: 4.10.5
 
-| Classification | Count | Examples |
-| --- | ---: | --- |
-| Confirmed defect | **1** | `ChatService` kept an `exchangeRepository` field that was never read (unread field). |
-| False positive | **6** | Five "unread fields" in `MatchDocument` that Spring Data reads through reflection. A possible null in `LocalDiskImageStorage` that cannot happen after path normalization. |
-| Intentional design / accepted | **36** | Spring-injected services stored in fields, and records/DTOs/entities that expose mutable objects. Also constructors that throw, one switch without a default, one method that returns null on purpose, and one SQL string in a migration that is built only from constants. |
-| Suppressed | **0** | — |
+Java Target: Java 21
 
-After the account-deletion change, the remaining **39** findings are: 0 confirmed defects, 6 false positives, and 33 intentional design.
+Analysis JDK: Temurin 25.0.4.1
 
-### The fix
+Effort: Max
 
-The confirmed defect was a dead field in `ChatService`. I removed the field and its assignment (two lines) in commit [`0a358c8`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/0a358c8). The behavior did not change, so I did not add a new test. The full backend suite still passed after the change.
+Threshold: Low
 
-## My Contributions
+Include Tests: false
 
-All SpotBugs work is mine:
+XML Output: true
 
-- the plugin configuration;
-- the three runs;
-- the classification of all 43 findings;
-- the fix;
-- two small Python scripts: one compares findings between runs by their SpotBugs instance hash, and one removes local file paths and my username from the reports before they are committed;
-- the documentation in `docs/static-analysis.md`.
+Filters / Suppressions: None
 
-PR #128 was merged by Danny. PR #131 (the re-run after #71) was merged by me without a review.
+FindSecBugs: Not installed
 
-## Evidence
+Relevant files and line ranges (in commit 24be6b6):
 
-| What | Link |
-| --- | --- |
-| Plugin configuration, fix, documentation, baseline + after-fix reports | [PR #128](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/128), commit [`0a358c8`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/0a358c8) |
-| Re-run after account deletion (documents and reports only, no code change) | [PR #131](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/131), commit [`efb0da1`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/efb0da1) |
-| Account-deletion rewrite that removed 3 findings as a side effect | [PR #126](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/126) |
-| Full explanation and classification table | `docs/static-analysis.md` and `docs/static-analysis/` in the repository |
+Configuration and documentation:
 
-I checked these counts again on November 30 by reading the XML reports directly. Both the committed (cleaned) reports and my local original reports give **43, 42, 39** findings and **206, 206, 211** classes. One comparison file in the repository still labels the three side-effect removals as "FIXED". The main document correctly calls them a side effect, and I plan to correct the file.
+backend/pom.xml, line 30 (Java 21)
 
-> 🔒 Links to `grinnell-csc324-fall-2026/skill-trade` point to a **private course repository**. They need access to the course GitHub organization.
+backend/pom.xml, lines 141–157 (the SpotBugs plugin configuration)
 
-### Limitations
+docs/static-analysis.md, lines 29–89 (the analysis results)
 
-- SpotBugs is **pattern-based static analysis, not formal verification**. It is not a proof. "No findings" does not mean "no bugs".
-- It cannot check GrinnSkill's own rules, like "only participants can read a chat" or "you can only rate a completed exchange". Those rules are checked by my tests (see [Testing strategies](#/competencies/verification/testing-strategies)). The two tools complement each other: SpotBugs looks for general Java mistakes in all 211 classes, and the tests check app-specific behavior.
-- Only one real defect was found, and it was low-severity (a dead field).
-- SpotBugs is not run automatically. It is not in CI or Jenkins and does not fail builds. Running it in CI would first need an exclude filter for the 39 accepted findings.
-- All runs were done on one machine (Windows 11, Java 25) on November 29–30.
+docs/static-analysis.md, lines 91–104 (the configuration)
 
-### Daybook entries
+docs/static-analysis.md, lines 106–138 (the execution commands)
 
-- [Nov 29: SpotBugs setup, classification, and re-run](#/daybook#entry-2026-11-29-static-analysis-and-linting)
-- [Nov 30: re-checking the SpotBugs results](#/daybook#entry-2026-11-30-evidence-audit)
+docs/static-analysis.md, lines 140–159 (the classification method and suppression policy)
 
-## Reflection
+docs/static-analysis.md, lines 161–197 (the analysis scope)
 
-The most useful part was not the one fix. It was having to explain every finding. For each one I had to decide whether it was a real problem, a tool mistake, or a deliberate choice, and write down why. I also learned to be careful with numbers. Without comparing findings one by one, it would be easy to say "4 bugs fixed", which is not true.
+docs/static-analysis.md, lines 199–218 (the limitations)
 
-## Lessons Learned
+docs/static-analysis.md, lines 220–227 (the build integration)
 
-- Static analysis and tests answer different questions. I need both.
-- Re-running the tool after other changes helps catch new findings and keeps the record accurate.
-- Remove private local paths before committing tool output.
+Analysis evidence:
 
-## AI Use
+docs/static-analysis/baseline-2026-11-29/README.md, lines 32–45 (environment)
 
-While working on GrinnSkill, I used Claude (through Claude Code) as a programming assistant. 31 of my 51 GrinnSkill commits include a `Co-Authored-By: Claude` line. I also used Claude Code to collect evidence from my GitHub records and draft this page, and I reviewed and modified it. The SpotBugs commits (`0a358c8`, `efb0da1`) include the co-author line; Claude helped with the scripts and documentation. The counts on this page come from the actual SpotBugs XML reports.
+docs/static-analysis/baseline-2026-11-29/README.md, lines 60–78 (analysis completeness)
+
+docs/static-analysis/baseline-2026-11-29/README.md, lines 80–102 (baseline results)
+
+docs/static-analysis/baseline-2026-11-29/README.md, lines 104–185 (classification rules and findings)
+
+docs/static-analysis/baseline-2026-11-29/README.md, lines 187–228 (the SQL finding investigation)
+
+docs/static-analysis/postfix-2026-11-29/README.md, lines 8–16 (targeted changes)
+
+docs/static-analysis/postfix-2026-11-29/README.md, lines 51–82 (findings comparison)
+
+docs/static-analysis/postfix-2026-11-29/README.md, lines 84–91 (regression tests)
+
+docs/static-analysis/post-71-2026-11-30/README.md, lines 10–20 (post-integration changes)
+
+docs/static-analysis/post-71-2026-11-30/README.md, lines 59–108 (findings comparison)
+
+docs/static-analysis/post-71-2026-11-30/README.md, lines 125–134 (regression tests)
+
+docs/static-analysis/compare_findings.py, lines 1–60 (the finding comparison script)
+
+docs/static-analysis/sanitize_evidence.py, lines 1–73 (the evidence sanitization script)
+
+docs/static-analysis/.gitattributes, lines 1–5 (byte-exact evidence preservation)
+
+Relevant source code (in backend/src/main/java/com/grinnskill/grinnskills/):
+
+exchange/ChatService.java, lines 45–50 (the fields)
+
+exchange/ChatService.java, lines 53–68 (the constructors and ExchangeAccess)
+
+image/ImageProcessor.java, lines 87–99 (the nullable preview and Javadoc)
+
+report/TeamsReportNotifier.java, line 87 (the null check)
+
+image/LocalDiskImageStorage.java, lines 19–20 and 52–60 (the path validation)
+
+exchange/RatingIndexMigration.java, lines 20–46 (the SQL finding)
+
+admin/AdminController.java, lines 27–29 (the later recheck finding)
+
+admin/AdminService.java, lines 38–44 (the later recheck finding)
+
+The last two admin files are only for the December 13 extra analysis, they are not part of my original work in late November.
+
+Verification evidence:
+
+| Metric | Baseline | Post-fix | Post-#71 | Dec 13 recheck |
+|---|---|---|---|---|
+| Classes | 206 | 206 | 211 | 216 |
+| Packages | 19 | 19 | 19 | 20 |
+| Findings | 43 | 42 | 39 | 41 |
+| Confirmed defects | 1 | 0 | 0 | not fully reclassified |
+| False positives | 6 | 6 | 6 | not fully reclassified |
+| Intentional findings | 36 | 36 | 33 | not fully reclassified |
+| Missing classes | 0 | 0 | 0 | 0 |
+| Analysis errors | 0 | 0 | 0 | 0 |
+
+The code versions of the historical analysis are: baseline = 7557c72 plus the uncommitted plugin configuration, post-fix = the same code changes as 0a358c8, post-#71 = 76fe75a, and the December 13 recheck = 24be6b6, performed by Claude Code. I do not say the 39 findings are the result at the current reference commit.
+
+Regression test evidence:
+
+targeted chat tests: 88 out of 88 passed at 0a358c8
+
+full backend tests: 691 out of 691 passed at 0a358c8
+
+post-#71 backend tests: 721 out of 721 passed at 76fe75a (failures 0, errors 0, skipped 0, exit code 0, build success)
+
+post-#71 frontend tests: 506 out of 506 passed at 76fe75a, this is a recorded result only
+
+The first three backend test results were reproduced on December 13 in an isolated environment. The frontend 506 tests in 56 test files are only historical records, I did not run them again. The nine raw evidence files and the nine sanitized evidence files all passed the hash check, and the .gitattributes -text setting stops Git from changing the line endings, so the saved evidence stays byte-exact.
+
+Evidence limitations:
+
+Neither PR received a formal code review.
+
+The original unsanitized evidence stays private.
+
+The historical analysis results apply to specific commits.
+
+The December 13 recheck was performed by Claude Code.
+
+Two new findings remain unclassified.
+
+The exact AI-generated portions are unknown.
+
+Instructor confirmation remains pending.
+
+### Displayed evidence
+
+<div class="evidence-gallery">
+<figure class="evidence-figure"><a href="images/daybook/2026-11-30.jpg" target="_blank" rel="noopener"><img src="images/daybook/2026-11-30-sm.jpg" alt="Handwritten notebook page, November 30, 2026" width="960"></a><figcaption>Handwritten notebook page, November 30, 2026 · <a href="#/daybook#entry-2026-11-30-evidence-audit">Daybook entry</a> · <a href="images/daybook/2026-11-30.jpg" target="_blank" rel="noopener">Full size</a></figcaption></figure>
+</div>
+
+### Evidence references
+
+- Repository: [`grinnell-csc324-fall-2026/skill-trade`](https://github.com/grinnell-csc324-fall-2026/skill-trade) (private course repository; GitHub links need course-organization access). File links are pinned to commit `24be6b6` (`main`, November 30, 2026). Code is linked, not excerpted; the original unsanitized SpotBugs output is kept private.
+- [PR #128](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/128) “feat: add SpotBugs static analysis and verification evidence”; [commit `0a358c8`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/0a358c8)
+- [PR #131](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/131) “Record Post-merge SpotBugs Verification After Issue #71”; [commit `efb0da1`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/efb0da1)
+- [PR #126](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/126) “Fix #71: Safe account deletion and anonymization” / [Issue #71](https://github.com/grinnell-csc324-fall-2026/skill-trade/issues/71); [commit `76fe75a`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/76fe75a) (code analyzed in the third run)
+- [PR #123](https://github.com/grinnell-csc324-fall-2026/skill-trade/pull/123) “Refactor #79: Centralize exchange and rating permission checks”; [commit `7310b51`](https://github.com/grinnell-csc324-fall-2026/skill-trade/commit/7310b51)
+- [`backend/pom.xml`, line 30](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/pom.xml#L30); [`backend/pom.xml`, lines 141–157](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/pom.xml#L141-L157)
+- [`docs/static-analysis.md`, lines 29–89](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis.md#L29-L89); [`docs/static-analysis.md`, lines 91–104](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis.md#L91-L104); [`docs/static-analysis.md`, lines 106–138](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis.md#L106-L138); [`docs/static-analysis.md`, lines 140–159](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis.md#L140-L159); [`docs/static-analysis.md`, lines 161–197](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis.md#L161-L197); [`docs/static-analysis.md`, lines 199–218](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis.md#L199-L218); [`docs/static-analysis.md`, lines 220–227](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis.md#L220-L227)
+- [`docs/static-analysis/baseline-2026-11-29/README.md`, lines 32–45](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis/baseline-2026-11-29/README.md#L32-L45); [`docs/static-analysis/baseline-2026-11-29/README.md`, lines 60–78](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis/baseline-2026-11-29/README.md#L60-L78); [`docs/static-analysis/baseline-2026-11-29/README.md`, lines 80–102](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis/baseline-2026-11-29/README.md#L80-L102); [`docs/static-analysis/baseline-2026-11-29/README.md`, lines 104–185](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis/baseline-2026-11-29/README.md#L104-L185); [`docs/static-analysis/baseline-2026-11-29/README.md`, lines 187–228](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis/baseline-2026-11-29/README.md#L187-L228)
+- [`docs/static-analysis/postfix-2026-11-29/README.md`, lines 8–16](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis/postfix-2026-11-29/README.md#L8-L16); [`docs/static-analysis/postfix-2026-11-29/README.md`, lines 51–82](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis/postfix-2026-11-29/README.md#L51-L82); [`docs/static-analysis/postfix-2026-11-29/README.md`, lines 84–91](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis/postfix-2026-11-29/README.md#L84-L91)
+- [`docs/static-analysis/post-71-2026-11-30/README.md`, lines 10–20](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis/post-71-2026-11-30/README.md#L10-L20); [`docs/static-analysis/post-71-2026-11-30/README.md`, lines 59–108](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis/post-71-2026-11-30/README.md#L59-L108); [`docs/static-analysis/post-71-2026-11-30/README.md`, lines 125–134](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis/post-71-2026-11-30/README.md#L125-L134)
+- [`docs/static-analysis/compare_findings.py`, lines 1–60](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis/compare_findings.py#L1-L60); [`docs/static-analysis/sanitize_evidence.py`, lines 1–73](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis/sanitize_evidence.py#L1-L73); [`docs/static-analysis/.gitattributes`, lines 1–5](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/docs/static-analysis/.gitattributes#L1-L5)
+- [`backend/src/main/java/com/grinnskill/grinnskills/exchange/ChatService.java`, lines 45–50](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/exchange/ChatService.java#L45-L50); [`backend/src/main/java/com/grinnskill/grinnskills/exchange/ChatService.java`, lines 53–68](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/exchange/ChatService.java#L53-L68)
+- [`backend/src/main/java/com/grinnskill/grinnskills/image/ImageProcessor.java`, lines 87–99](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/image/ImageProcessor.java#L87-L99); [`backend/src/main/java/com/grinnskill/grinnskills/report/TeamsReportNotifier.java`, line 87](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/report/TeamsReportNotifier.java#L87)
+- [`backend/src/main/java/com/grinnskill/grinnskills/image/LocalDiskImageStorage.java`, lines 19–20](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/image/LocalDiskImageStorage.java#L19-L20); [`backend/src/main/java/com/grinnskill/grinnskills/image/LocalDiskImageStorage.java`, lines 52–60](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/image/LocalDiskImageStorage.java#L52-L60)
+- [`backend/src/main/java/com/grinnskill/grinnskills/exchange/RatingIndexMigration.java`, lines 20–46](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/exchange/RatingIndexMigration.java#L20-L46)
+- [`backend/src/main/java/com/grinnskill/grinnskills/admin/AdminController.java`, lines 27–29](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/admin/AdminController.java#L27-L29); [`backend/src/main/java/com/grinnskill/grinnskills/admin/AdminService.java`, lines 38–44](https://github.com/grinnell-csc324-fall-2026/skill-trade/blob/24be6b640b021360d98ed3fac1a29e7df1123abf/backend/src/main/java/com/grinnskill/grinnskills/admin/AdminService.java#L38-L44) (December 13 recheck only)
+
+## Contribution
+
+My Contribution:
+
+I defined the requirements for the static analysis and verification work, and I identified the need to address gap G4 in the code-quality audit.
+
+I adopted SpotBugs based on Claude's recommendation, and I selected and reviewed the analysis configuration.
+
+I reviewed Claude's initial analysis and finding classification.
+
+I reviewed the removal of the unused ChatService.exchangeRepository field.
+
+I reviewed the Javadoc clarification for notificationPreview.
+
+I reviewed the sanitization and comparison scripts.
+
+I verified the analysis results and the regression test results.
+
+I opened PR #128 and PR #131.
+
+I briefly discussed the work with my teammates, and I self-merged PR #131.
+
+Teammates' Contribution:
+
+Danny was the requested reviewer on PR #128 and he merged that PR, but he did not submit a formal review. He also merged PR #126, and he wrote the RatingIndexMigration, the MatchDocument, the TeamsReportNotifier and the admin code that were analyzed.
+
+Oskar wrote the ImageProcessor and the LocalDiskImageStorage that were analyzed.
+
+There is no evidence that either teammate directly contributed to the SpotBugs configuration or the finding classification, so I do not count their original code as a direct contribution to the static analysis work.
+
+AI Usage:
+
+I set the requirements, and Claude recommended SpotBugs and did the initial finding classification, and I reviewed that classification.
+
+Claude helped with the configuration, the code changes, the scripts, the documentation and the evidence preparation, and I reviewed and verified the result.
+
+The December 13 recheck was performed by Claude Code, not by me.
+
+The commits 0a358c8 and efb0da1 both have a Claude co-author line.
+
+I cannot tell the exact AI-generated portion in each file.
+
+## Mastery
+
+This competency is not in the official Portfolio requirements. It is listed in the Sprint 2 planning slides:
+
+> Verification: use static analysis or formal verification tools to rigorously assert the correctness of a portion of your project
+
+Provisional questions, pending instructor confirmation.
+
+### Q1. What static analysis tool did you use, how did you configure it, and what does it check?
+
+I used SpotBugs, which analyzes the compiled Java bytecode against known bug patterns without running the application, to address the code-quality audit gap in the project. I configured it with max effort, low threshold, production classes only, XML report output, no filters and no suppressions, and the opt-in Maven command ./mvnw -B clean compile spotbugs:spotbugs was used with Claude Code's assistance, so the report is generated but the build is not blocked. SpotBugs can find common problems like null handling, dead code, unread fields, resource management, incorrect comparisons, ignored return values and some SQL construction patterns, but it cannot check the GrinnSkill-specific business logic like authentication, exchange permissions, rating rules or account deletion.
+
+### Q2. How did you investigate and classify the findings, what did you change, and how did you verify the changes?
+
+Claude did the initial classification and I reviewed it, and we grouped the 43 baseline findings into 1 confirmed defect, 0 likely defects, 6 false positives and 36 intentional findings; in an early round 8 findings were reclassified from false positives to intentional design. For the confirmed defect, I reviewed the removal of the unused ChatService.exchangeRepository field but kept the constructor parameter that ExchangeAccess still uses, and for the notificationPreview finding, with Claude Code's assistance, a Javadoc comment was added to explain the nullable return without changing the behavior. Then Claude Code helped re-run the same configuration and I verified the result: the findings went from 43 to 42 (1 removed, 0 new, 42 unchanged) with the 88 targeted chat tests and 691 backend tests all passing, and after the account deletion change the findings went to 39 because 3 intentional findings disappeared, with the 721 backend tests passing and the 506 frontend tests recorded from that commit.
+
+### Q3. What do the results establish, what are the limits of static analysis, and how would you improve the process?
+
+The result at 76fe75a gives evidence of code quality, because the 39 findings contain 0 confirmed defects, 0 high-priority findings, 0 missing classes and 0 analysis errors, but 43 to 39 does not mean I fixed four bugs, it means one targeted maintainability fix plus three intentional findings that disappeared after the account deletion change. Static analysis has clear limits: SpotBugs can have false positives when the framework or reflection is not visible to it, it can have false negatives because it only detects known bug patterns, it cannot prove the app-specific business logic, the test classes are not in scope, FindSecBugs is not installed, and the analysis is opt-in with no PR-time CI or branch protection, and the December 13 recheck already shows 41 findings at 24be6b6 because of two genuinely new, unclassified findings from the injected dependencies in the admin code, plus three re-identified findings due to changed constructor signatures without affecting the total count. So I would improve it by classifying the two new findings, adding a reviewed exclusion policy, running spotbugs:check in the PR-time CI, adding FindSecBugs for the security checks, and adding a MySQL integration test for the migration, because the SQL identifier in RatingIndexMigration comes from the MySQL metadata, not from user input, and the H2 tests do not execute the MySQL-specific path.
